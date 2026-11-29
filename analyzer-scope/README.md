@@ -159,7 +159,8 @@ ancla por defecto `ph.t0 + T/2` (el cilindro 1 a 360° de INICIO) hasta que se a
 **Editar**: el archivo de `src/` que toque (JS en `src/js/`, estilos en `src/css/`, interfaz en `src/index.html`). Después:
 ```
 node --check src/js/<archivo>.js
-cd tests && npm install && npx playwright install chromium && npm test   # construye las dos versiones y pasa 67 comprobaciones
+cd tests && npm install && npx playwright install chromium && npm test   # construye las dos versiones y pasa 223 comprobaciones
+# si Playwright no encuentra su navegador: PW_CHROMIUM=/ruta/a/chromium npm test
 ```
 Antes de subir a git: `node build.js --check` (falla si `dist/` no se reconstruyó).
 `smoke.js` abre la página en Chromium real, carga los CSV de `tests/data` (con la red bloqueada), y comprueba carga, páginas, fondo, ajustes, sincronización, distribución, idioma (busca español sobrante en inglés), instrucciones, unión, conversión, GIF y errores JS.

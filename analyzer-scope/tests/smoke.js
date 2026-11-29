@@ -18,7 +18,7 @@ const SP = /[áéíóúñ¿¡«»]|(?<![\w])(de|del|la|las|el|los|con|para|por|u
 const spanish = t => [...new Set((t.replace(/Ortu (&amp; |& )?(Rosales )?Automoción|Ortúñez|Español|[\w.-]*(fase_pms|seat_altea|inyector|inyecctor|cilindro_1)[\w.-]*/gi, '').match(SP) || []))];
 
 (async () => {
-  const b = await pw.chromium.launch({ headless: true });
+  const b = await pw.chromium.launch({ headless: true, ...(process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {}) });
   const ctx = await b.newContext({ viewport: { width: 1500, height: 950 }, acceptDownloads: true });
   await ctx.route(/^https?:/, r => r.abort()); // sin internet: todo debe funcionar en local
   await ctx.addInitScript(() => { try { localStorage.setItem('as_ui', 'fix'); localStorage.setItem('as_ficha', 'off'); localStorage.setItem('as_guia', '1'); localStorage.setItem('as_portada', '1'); } catch (e) { } }); // esta batería recorre la vista clásica (todo a la vista); la vista nueva se prueba en F1

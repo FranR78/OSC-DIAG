@@ -26,7 +26,7 @@ function cylList(){
 }
 function fillSC(){
   const v=$('sC').value||'-1';
-  $('sC').innerHTML='<option value="-1">— elige canal —</option>'+CH.map((c,i)=>c.x?'<option value="'+i+'">'+c.n+(c.p?' · '+c.p:'')+'</option>':'').join('');
+  $('sC').innerHTML='<option value="-1">— elige canal —</option>'+CH.map((c,i)=>c.x?'<option value="'+i+'">'+escH(c.n)+(c.p?' · '+escH(c.p):'')+'</option>':'').join('');
   $('sC').value=v;
 }
 function groupIv(iv){

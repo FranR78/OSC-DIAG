@@ -3,6 +3,10 @@
 Una entrada por entrega. La versión sale de `src/version.txt` y se ve en el menú ☰, en la pestaña «Objetivo» y en el pie del PDF.
 Política: subir `version.txt` en cada entrega y poner la etiqueta git `scope-<versión>` en el commit entregado.
 
+## 2026.12.11
+- Nombre y parámetro de canal escapados en el selector de cilindros (un CSV con HTML en la cabecera ya no se inyecta).
+- Test: `PW_CHROMIUM=/ruta npm test` si Playwright no encuentra su navegador; README al día (223 comprobaciones).
+
 ## 2026.12.10
 - **Pestaña GIF: conversor GifTool 1.0.0** (Ortu & Rosales) debajo del GIF de capturas: varias imágenes o CSV → GIF y vídeo MP4, depurar CSV. Plugin en `src/vendor/gif-tool-plugin.js` (Shadow DOM, sin dependencias), se monta al abrir la pestaña y sigue el idioma de la app.
 
