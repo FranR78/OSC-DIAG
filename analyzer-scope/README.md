@@ -74,6 +74,7 @@ Un archivo por sección, en este orden (cada uno empieza con `/* ---------- … 
 * `06-mediciones.js` – `measure()`.
 * `07-filtros-canales.js` – `filt2` (biquad Butterworth RBJ adelante+atrás), `proc(c)`, `ui()`.
 * `08-cilindros.js` – `engA`, `engEvents`, `cylData`, `cylList`, `fillSC`, **`groupIv`/`trigEvents`/`syncCyl`** (disparos y sincronización).
+* `39-conversor-gif.js` – monta el plugin GifTool (`src/vendor/gif-tool-plugin.js`: imágenes/CSV → GIF y MP4) en la pestaña GIF; sigue `setLang`. Para actualizarlo, sustituir el archivo del vendor y `node build.js`.
 * `09-paginas-csv-gif.js` – `splitBlocks`, `parseAny`, `addPages/showPage/updPager`, `loadFiles`, `fAddFiles/fMerge/fConv`, `lzw/quant/gifEncode/makeGif`, `showTab`.
 * `10-instrucciones.js` – objeto `DOCS` (es/en) + `renderDocs()`.
 * `11-anotaciones.js` – `setTool`, `annDown/Move/Up`, `drawAnn`.

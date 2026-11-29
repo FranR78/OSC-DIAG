@@ -3,6 +3,9 @@
 Una entrada por entrega. La versión sale de `src/version.txt` y se ve en el menú ☰, en la pestaña «Objetivo» y en el pie del PDF.
 Política: subir `version.txt` en cada entrega y poner la etiqueta git `scope-<versión>` en el commit entregado.
 
+## 2026.12.10
+- **Pestaña GIF: conversor GifTool 1.0.0** (Ortu & Rosales) debajo del GIF de capturas: varias imágenes o CSV → GIF y vídeo MP4, depurar CSV. Plugin en `src/vendor/gif-tool-plugin.js` (Shadow DOM, sin dependencias), se monta al abrir la pestaña y sigue el idioma de la app.
+
 ## 2026.12.09
 - **Skill Red CAN 2026.12.09**: N-CAN-07 explica por qué la pinza en el hilo CAN ve solo a quien emite (corriente a las terminaciones, ≈ 33 mA teóricos), qué pinza vale, y cuándo sirve medir en la gateway o en un punto estrella (ramales con terminación: signo de la corriente).
 

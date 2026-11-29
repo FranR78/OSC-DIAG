@@ -7,6 +7,9 @@
 <script>/* jsPDF 2.5.1 (MIT) incrustado: el PDF funciona sin internet */
 {{vendor/jspdf.umd.min.js}}
 </script>
+<script>/* GifTool 1.0.0 (Ortu & Rosales): imágenes/CSV → GIF y vídeo MP4, aislado en Shadow DOM */
+{{vendor/gif-tool-plugin.js}}
+</script>
 <style>
 {{css/styles.css}}</style></head><body>
 <header>
@@ -233,6 +236,7 @@
 </div>
 <div class="fbox"><b>Vista previa</b><img id="gImg" alt="" style="max-width:100%;border-radius:8px;display:none"></div>
 </div>
+<div class="fbox" style="margin-top:12px"><b>Conversor: imágenes o CSV → GIF y vídeo MP4</b><div id="gtBox"></div></div>
 </div>
 </section>
 </main>
