@@ -3,6 +3,12 @@
 Una entrada por entrega. La versión sale de `src/version.txt` y se ve en el menú ☰, en la pestaña «Objetivo» y en el pie del PDF.
 Política: subir `version.txt` en cada entrega y poner la etiqueta git `scope-<versión>` en el commit entregado.
 
+## 2026.12.13
+- **Equilibrio de inyectores diésel** (método y detección de J.A. Ortúñez, Ortu Automoción): prueba nueva en Inyección. Ti de piloto, pre, main y post por cilindro, desviación del main frente a la media, caudal y corrección absoluta opcionales. Un canal por cilindro, todos en un canal o un archivo por cilindro; electromagnéticos, piezo y tipos SLIM. Medidas `iny_*` (`40-inyectores.js`).
+- **Skill Ortu · Equilibrio de inyectores diésel** (borrador): 2 reglas (main > +10 % / < −10 % de la media) con comprobaciones (correcciones UCE, retorno, compresión, bobina, codificación) y 5 notas (método, tramo del Ti por marca, fórmulas, captura, confirmación).
+- **Skill Ortu · Irregularidad de marcha (RPM-Stroke)**: 3 notas del simulador (δ por nº de cilindros a 1500 y 250 RPM, cómo se ve un fallo), enlazadas al análisis del cigüeñal.
+- Test: señal de ejemplo y capturas reales del Alfa 166 2.4 JTD (229 comprobaciones con el Debímetro).
+
 ## 2026.12.12
 - **Debímetro (MAF, EGR y DPF)** — método de J.A. Ortúñez (Ortu Automoción), fórmulas de su hoja «Cálculo debímetro MAF» (10-09-2026). Pestaña nueva (en la vista nueva, en «Motor»): con cilindrada, cilindros, rpm, % EGR absoluta, MAP, MAF medido y presión diferencial del DPF calcula la masa de aire teórica, la EGR, el MAF que debería medir el debímetro, el rendimiento volumétrico, la obstrucción del DPF (ΔP·200 / MAF kg/h) y el combustible teórico y real. Diésel, gasolina indirecta (EGR ×0,25) y directa (×0,45). Botón con el ejemplo de la Ducato 2.2.
 

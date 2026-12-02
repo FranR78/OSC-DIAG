@@ -5,7 +5,7 @@ const SK_TB=[[.001,'1 ms'],[.002,'2 ms'],[.005,'5 ms'],[.01,'10 ms'],[.02,'20 ms
 const SK_MS=[[1e5,'100 kS'],[2e5,'200 kS'],[5e5,'500 kS'],[1e6,'1 MS'],[2e6,'2 MS'],[5e6,'5 MS'],[1e7,'10 MS'],[2e7,'20 MS'],[5e7,'50 MS']];
 const SK_FC={reposo:'#7d8da1',contacto:'#c99a00',arrastre:'#3d8bff',ralenti:'#8a9bb0',suave:'#1fa98f',brusca:'#ff8a00',parada:'#9b5cff',corte:'#d0479a'};
 const SK_CH={A:0,B:1,C:2,D:3,E:4,F:5,G:6,H:7};
-const SK={sel:null,step:0,cfg:{},csv:{},edit:false,del:false,fuel:'gasolina',ckp:{},ckpO:{},can:{},canO:{}};
+const SK={sel:null,step:0,cfg:{},csv:{},edit:false,del:false,fuel:'gasolina',ckp:{},ckpO:{},can:{},canO:{},iny:{},inyO:{}};
 /* pasos visibles según el combustible elegido (un paso con «combustible» solo sale para ese combustible) y clave estable de cada paso */
 const skPasos=S=>S.pasos.filter(p=>!p.combustible||p.combustible.includes(SK.fuel));
 const skKey=(S,p)=>S.id+'|'+(p.id||p.titulo);
@@ -126,8 +126,8 @@ function skPaso(S,i){
     '<div class="skKv"><div><small>Una pantalla dura</small><b>'+skT(r.win)+'</b></div><div><small>Maniobra</small><b>'+skT(skDur(p))+'</b></div><div><small>Muestreo</small><b>'+skF(r.fs)+'</b></div><div><small>Canales</small><b>'+p.canales.length+'</b></div></div>'+
     '<div class="skCk" id="kCk">'+r.o.map(o=>'<div class="skA '+o[0]+'"><b>'+(o[0]==='ok'?'✓':o[0]==='warn'?'!':'✗')+'</b><span><b>'+o[1]+'.</b> '+o[2]+'</span></div>').join('')+'</div></div>'+
    '<div class="skC"><b class="skH">Cargar la captura</b><div class="drop" id="kDrop">'+(cv?'<b>'+skE(cv.name)+'</b><div class="skCk">'+cv.chk.map(o=>'<div class="skA '+o[0]+'"><b>'+(o[0]==='ok'?'✓':'!')+'</b><span>'+o[1]+'</span></div>').join('')+'</div>':
-     'Suelta aquí el CSV exportado de PicoScope')+'<div class="row" style="justify-content:center;margin-top:8px"><button id="kLoad">'+(cv?'Cambiar CSV…':'Elegir CSV…')+'</button>'+(!cv&&(p.requisitos.criterio==='diente'||p.requisitos.criterio==='can')?'<button id="kDemo">Probar con una señal de ejemplo</button>':'')+(cv&&!cv.dm&&!cv.deco?'<button id="kVer">Ver en el osciloscopio</button><button id="kQuit">Quitar</button>':'')+'</div></div>'+
-    '<div class="row" style="margin-top:10px"><button data-go="'+(i-1)+'">← Anterior</button><span class="sp"></span><button class="p" data-go="'+(i+1)+'">'+(i<n?'Siguiente: paso '+(i+1):'Ir al resumen')+' →</button></div></div>'+(cv&&p.requisitos.criterio==='diente'?ckpCard(key,cv):'')+(cv&&p.requisitos.criterio==='can'?canCard(key,cv):'');
+     'Suelta aquí el CSV exportado de PicoScope')+'<div class="row" style="justify-content:center;margin-top:8px"><button id="kLoad">'+(cv?'Cambiar CSV…':'Elegir CSV…')+'</button>'+(!cv&&(p.requisitos.criterio==='diente'||p.requisitos.criterio==='can'||p.requisitos.criterio==='inyectores')?'<button id="kDemo">Probar con una señal de ejemplo</button>':'')+(p.requisitos.criterio==='inyectores'?'<button id="kMulti" title="Un CSV por cilindro (el 1.er canal de cada uno), ordenados por el número del nombre">Un archivo por cilindro…</button>':'')+(cv&&!cv.dm&&!cv.deco&&!cv.multi?'<button id="kVer">Ver en el osciloscopio</button><button id="kQuit">Quitar</button>':'')+'</div></div>'+
+    '<div class="row" style="margin-top:10px"><button data-go="'+(i-1)+'">← Anterior</button><span class="sp"></span><button class="p" data-go="'+(i+1)+'">'+(i<n?'Siguiente: paso '+(i+1):'Ir al resumen')+' →</button></div></div>'+(cv&&p.requisitos.criterio==='diente'?ckpCard(key,cv):'')+(cv&&p.requisitos.criterio==='can'?canCard(key,cv):'')+(cv&&p.requisitos.criterio==='inyectores'?inyCard(key,cv):'');
 }
 function skEditor(S){
   const v=JSON.stringify(Object.assign({},S,{_o:undefined}),null,2);
@@ -143,19 +143,19 @@ async function skCargaCsv(S,i,f){
       if(p.requisitos.criterio!=='can'){st(f.name+': es una tabla de decodificación CAN; cárgala en el procedimiento «Red CAN».');$('st').classList.add('err');skTab();return}
       const dc=canDeco(await f.text());if(dc.err){st(f.name+': '+dc.err);$('st').classList.add('err');skTab();return}
       const chk=[['ok','Tabla de decodificación: '+dc.tramas+' tramas de '+dc.U.length+' unidades (ID)'],...(dc.incompletas?[['warn',dc.incompletas+' filas cortadas (borde del búfer)']]:[]),['warn','Sin flancos ni CRC: para eso, la forma de onda.']];
-      SK.csv[key]={name:f.name,deco:dc,ds:[],chk,bad:false};[SK.ckp,SK.ckpO,SK.can,SK.canO].forEach(o=>delete o[key]);st(f.name+': tabla de decodificación cargada en el paso '+i+'.');skTab();return}
+      SK.csv[key]={name:f.name,deco:dc,ds:[],chk,bad:false};[SK.ckp,SK.ckpO,SK.can,SK.canO,SK.iny,SK.inyO].forEach(o=>delete o[key]);st(f.name+': tabla de decodificación cargada en el paso '+i+'.');skTab();return}
     if(/ciclo n\.?º|cycle (no|#)|^"?(m[aá]x|max)\.?"?[,;]/i.test(hd)&&!/^\s*(tiempo|time)\b/i.test(hd)){  // tabla de DeepMeasure, no forma de onda
       if(p.requisitos.criterio!=='diente'){st(f.name+': es una tabla de DeepMeasure. Para esta prueba hace falta la forma de onda: exporta la señal a CSV.');$('st').classList.add('err');skTab();return}
       const dm=ckpDeepMeasure(await f.text());if(dm.err){st(f.name+': '+dm.err);$('st').classList.add('err');skTab();return}
       const chk=[['ok','Tabla de DeepMeasure: '+dm.n+' dientes en '+skT(dm.E[dm.E.length-1]-dm.E[0])],...dm.warn.map(w=>['warn',w]),['warn','Sin canal de sincronismo: la fase del cilindro 1 se indica a mano y cada cilindro puede ser su pareja.']];
-      SK.csv[key]={name:f.name,dm,ds:[],chk,bad:true};[SK.ckp,SK.ckpO,SK.can,SK.canO].forEach(o=>delete o[key]);st(f.name+': tabla de DeepMeasure cargada en el paso '+i+'.');skTab();return}
+      SK.csv[key]={name:f.name,dm,ds:[],chk,bad:true};[SK.ckp,SK.ckpO,SK.can,SK.canO,SK.iny,SK.inyO].forEach(o=>delete o[key]);st(f.name+': tabla de DeepMeasure cargada en el paso '+i+'.');skTab();return}
     const ds=await readAny(f,u=>st('Leyendo '+f.name+'… '+Math.round(u*100)+' %'));const d=ds[0];
     const x=d.chs[0].x,n=x.length,dur=n>1?x[n-1]-x[0]:0,fs=dur>0?(n-1)/dur:0,need=skDur(p),r=p.requisitos,chk=[];
     chk.push([d.chs.length>=p.canales.length?'ok':'warn',d.chs.length+(d.chs.length>1?' canales':' canal')+(d.chs.length>=p.canales.length?'':' (el paso pide '+p.canales.length+')')]);
     chk.push([dur>=need*.9?'ok':'warn','Dura '+skT(dur)+(dur>=need*.9?'':' (la maniobra necesita '+skT(need)+')')]);
     chk.push([fs>=r.fs_min*.95?'ok':'warn',skF(fs)+(fs>=r.fs_min*.95?'':' (mínimo '+skF(r.fs_min)+')')]);
     if(ds.length>1)chk.push(['warn','El archivo trae '+ds.length+' pantallas: se usa la primera']);
-    SK.csv[key]={name:f.name,ds:ds.slice(0,1),chk,bad:chk.some(c=>c[0]!=='ok')};[SK.ckp,SK.ckpO,SK.can,SK.canO].forEach(o=>delete o[key]);st(f.name+': cargado en el paso '+i+' de «'+S.nombre+'».');
+    SK.csv[key]={name:f.name,ds:ds.slice(0,1),chk,bad:chk.some(c=>c[0]!=='ok')};[SK.ckp,SK.ckpO,SK.can,SK.canO,SK.iny,SK.inyO].forEach(o=>delete o[key]);st(f.name+': cargado en el paso '+i+' de «'+S.nombre+'».');
   }catch(e){st(f.name+': '+e.message);$('st').classList.add('err')}
   skTab();
 }
@@ -183,11 +183,12 @@ function skWire(S){
   if($('kTb')){$('kTb').onchange=e=>{SK.cfg[key].tb=+e.target.value;skTab()};$('kMs').onchange=e=>{SK.cfg[key].ms=+e.target.value;skTab()};
     $('kRec').onclick=()=>{SK.cfg[key]=skRec(P[SK.step-1]);skTab()}}
   on('kLoad',()=>$('kIn').click());
-  on('kQuit',()=>{delete SK.csv[key];[SK.ckp,SK.ckpO,SK.can,SK.canO].forEach(o=>delete o[key]);skTab()});
-  on('kDemo',()=>{const cn=P[SK.step-1].requisitos.criterio==='can';[SK.ckp,SK.ckpO,SK.can,SK.canO].forEach(o=>delete o[key]);
-    SK.csv[key]=cn?{name:'ejemplo_can_500k.csv',ds:[canDemo()],chk:[['ok','Señal de ejemplo: CAN 500 kbit/s, 4 unidades; la del ID 0x2F1 con el nivel dominante bajo.']],bad:false}:
+  on('kQuit',()=>{delete SK.csv[key];[SK.ckp,SK.ckpO,SK.can,SK.canO,SK.iny,SK.inyO].forEach(o=>delete o[key]);skTab()});
+  on('kDemo',()=>{const cr=P[SK.step-1].requisitos.criterio,cn=cr==='can';[SK.ckp,SK.ckpO,SK.can,SK.canO,SK.iny,SK.inyO].forEach(o=>delete o[key]);
+    SK.csv[key]=cr==='inyectores'?{name:'ejemplo_inyectores_diesel.csv',ds:[inyDemo()],chk:[['ok','Señal de ejemplo: 4 inyectores electromagnéticos (corriente, un canal por cilindro), pre + main a 800 RPM; el cilindro 3 con el main un 15 % más largo.']],bad:false}:cn?{name:'ejemplo_can_500k.csv',ds:[canDemo()],chk:[['ok','Señal de ejemplo: CAN 500 kbit/s, 4 unidades; la del ID 0x2F1 con el nivel dominante bajo.']],bad:false}:
       {name:'ejemplo_ckp_inyector1.csv',ds:[ckpDemo({flojo:3})],chk:[['ok','Señal de ejemplo: rueda 60-2, 4 cilindros (1-3-4-2), cilindro 3 flojo; ralentí, aceleración y corte de inyección.']],bad:false};skTab()});
-  if(key&&SK.csv[key]){ckpWire(key);canWire(key)}
+  if(key&&SK.csv[key]){ckpWire(key);canWire(key);inyWire(key)}
+  on('kMulti',()=>$('kInM').click());
   on('kVer',()=>{addPages(SK.csv[key].ds);showTab('S')});
   on('kAll',()=>{const l=[];P.forEach((p,k)=>{const c=SK.csv[skKey(S,p)];if(c)c.ds.forEach(d=>l.push(Object.assign({},d,{name:'Paso '+(k+1)+' · '+p.titulo+' · '+c.name})))});if(l.length){addPages(l);showTab('S')}});
   const dr=$('kDrop');if(dr){dr.ondragover=e=>{e.preventDefault();dr.classList.add('on')};dr.ondragleave=()=>dr.classList.remove('on');
@@ -195,6 +196,7 @@ function skWire(S){
 }
 $('tabK').onclick=()=>showTab('K');
 $('kIn').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)skCargaCsv(skCur(),SK.step,f)};
+$('kInM').onchange=e=>{const fl=[...e.target.files];e.target.value='';const S=skCur(),p=S&&skPasos(S)[SK.step-1];if(fl.length&&p)inyArchivos(fl,skKey(S,p),SK.step).catch(er=>{st(er.message);$('st').classList.add('err')})};
 $('kImp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let o;
   try{o=JSON.parse(await f.text())}catch(er){st(f.name+': JSON mal escrito.');$('st').classList.add('err');return}
   const er=skValida(o);if(er){st(f.name+': no es un procedimiento válido ('+er+').');$('st').classList.add('err');return}
