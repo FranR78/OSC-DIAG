@@ -214,6 +214,30 @@
    "archivo": "skills/fran-trifasicos.json",
    "temas": [],
    "reglas": 0
+  },
+  {
+   "tipo": "skill",
+   "id": "ortu-inyectores",
+   "nombre": "Ortu · Equilibrio de inyectores diésel",
+   "autor": "J.A. Ortúñez",
+   "version": "2026.12.12",
+   "acceso": "libre",
+   "archivo": "skills/ortu-inyectores.json",
+   "temas": [
+    "equilibrio-inyectores"
+   ],
+   "reglas": 2
+  },
+  {
+   "tipo": "skill",
+   "id": "ortu-irregularidad",
+   "nombre": "Ortu · Irregularidad de marcha (RPM-Stroke)",
+   "autor": "J.A. Ortúñez",
+   "version": "2026.12.12",
+   "acceso": "libre",
+   "archivo": "skills/ortu-irregularidad.json",
+   "temas": [],
+   "reglas": 0
   }
  ]
 }

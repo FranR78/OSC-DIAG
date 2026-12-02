@@ -54,6 +54,14 @@ Sale en las pruebas con `requisitos.criterio: "diente"` en cuanto hay CSV (o la 
 * En gasolina el sincronismo bueno es la **bobina 1** (el inyector secuencial inyecta en admisión, ~360° antes). En diésel, el inyector 1.
 * Umbral y método en borrador: validar con capturas reales (cilindro con fallo conocido).
 
+## Analizar el equilibrio de inyectores (`40-inyectores.js`)
+Sale en las pruebas con `requisitos.criterio: "inyectores"` (Inyección → «Equilibrio de inyectores diésel»). Método y detección de J.A. Ortúñez (Ortu Automoción).
+1. **Captura**: un canal por cilindro (en orden de cilindros o de inyección), todos en un canal (orden de inyección + cilindro de la 1.ª inyección) o «Un archivo por cilindro…» (1.er canal de cada CSV, ordenados por el número del nombre).
+2. **Pulsos**: línea base = mediana, umbral de Otsu, corte a la mitad del nivel del pulso con interpolación; une interrupciones y descarta pulsos cortos. Piezo en tensión: del 90 % de la carga (C) al 10 % (F). Corriente de carga y descarga: cada pareja + / − es una inyección. Tipos DELPHI-SLIM, DENSO-SLIM y PIEZO-SLIM con sus umbrales.
+3. **Inyecciones**: pulsos a menos de 3 ms (5 ms en DELPHI-SLIM) = una inyección; se promedian las que tienen el nº de pulsos más frecuente. 1 pulso = main; 2 = pre + main; 3 = piloto + pre + main; 4 = + post.
+4. **Medidas** (por cilindro): `iny_ti_main_us`, `iny_ti_total_us`, `iny_main_desv_pct` (con signo), `iny_main_desv_abs_pct`, `iny_pulsos`; con presión del raíl `iny_caudal_mm3` (Ti · P / 35000) y con Ti objetivo `iny_corr_abs_mm3` (12 mm³/ms).
+5. **Criterio**: ninguno en el código; lo pone la skill `ortu-inyectores` (±10 %, borrador).
+
 ## Analizar la red CAN (`34-can.js`)
 Sale en las pruebas con `requisitos.criterio: "can"` (`requisitos.bitrate` para el comprobador, 500 kbit/s por defecto).
 1. **Diferencial** H−L con histéresis (dominante > 0,9 V, recesivo < 0,5 V) → tramos. **Velocidad**: tramo corto típico = 1 bit → velocidad normalizada más cercana.

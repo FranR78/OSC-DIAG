@@ -679,6 +679,19 @@ const spanish = t => [...new Set((t.replace(/Ortu (&amp; |& )?(Rosales )?Automoc
     { const [dl] = await Promise.all([k.waitForEvent('download'), k.evaluate(() => report())]); await dl.path();
       const tx = await KE(() => PDF_TXT.join('\n'));
       check('PDF desde un procedimiento: portada con hallazgos, página con «Dónde» e imagen marcada, tabla por cilindro', /Informe de diagnóstico/.test(tx) && /hallazgo/.test(tx) && /Dónde: .*Cilindro 3/.test(tx) && /En rojo, el tramo/.test(tx) && /Aporte de cada cilindro/.test(tx) && /Resultado: _/.test(tx), tx.slice(0, 300)); }
+    // Equilibrio de inyectores diésel (método y detección de J.A. Ortúñez, 40-inyectores.js) + skills ortu-inyectores / ortu-irregularidad
+    const iy = await KE(() => { const H = r => mdSkills(inyMedidas(r), { cilindros: 4 }).H.map(h => h.regla + ':' + h.sintoma), A = (d, o) => inyAnaliza(d, Object.assign({ tipo: 'em', modo: 'canal', chs: [0, 1, 2, 3], order: [1, 3, 4, 2] }, o || {}));
+      SK.fuel = 'diesel'; const u = inyDemo(), y = new Float32Array(u.n); u.chs.forEach(c => { for (let i = 0; i < u.n; i++) y[i] += c.y[i]; });
+      const a = A(inyDemo()), uno = A({ chs: [{ n: 'Común', x: u.chs[0].x, y, u: 'A' }] }, { modo: 'uno', ich: 0, ini: 1 }), r = { n: a.R[3].n, d3: a.R[3].desv, largo: H(a), sano: H(A(inyDemo({ f: 1 }))), corto: H(A(inyDemo({ f: 0.85 }))), uno: uno.con.map(c => Math.round(uno.R[c].desv)),
+        val: [rgValida(CATALOGO.items['skill:ortu-inyectores']), rgValida(CATALOGO.items['skill:ortu-irregularidad'])], q: A(inyDemo(), { P: 350, obj: 560 }).R[1] }; SK.fuel = 'gasolina'; return r; });
+    check('inyectores: pre + main por cilindro y el cilindro 3 con el main ≈ +11 % sobre la media', iy.n === 2 && iy.d3 > 9 && iy.d3 < 14, JSON.stringify(iy));
+    check('skill Ortu inyectores: main largo → ORT-INY-01 en el 3; sano → nada; corto → ORT-INY-02', iy.largo.length === 1 && /^ORT-INY-01:Cilindro 3/.test(iy.largo[0]) && !iy.sano.length && iy.corto.length === 1 && /^ORT-INY-02:Cilindro 3/.test(iy.corto[0]), JSON.stringify([iy.largo, iy.sano, iy.corto]));
+    check('inyectores: todos en un canal con el orden de inyección → mismo reparto; caudal y corrección absoluta con presión y Ti objetivo', iy.uno[2] >= 9 && iy.uno.filter(v => v < 0).length === 3 && iy.q.Q > 5 && iy.q.Q < 6 && Math.abs(iy.q.corr) < 0.1, JSON.stringify([iy.uno, iy.q && [iy.q.Q, iy.q.corr]]));
+    check('skills Ortu (inyectores, irregularidad) bien escritas', iy.val.every(v => !v.length), JSON.stringify(iy.val));
+    await k.evaluate(() => { showTab('K'); SK.fuel = 'diesel'; }); await k.click('#kL .skI[data-k="FR-INY-01"]'); await k.click('#kFd'); await k.click('#kSteps .skS[data-s="2"]'); await k.waitForTimeout(100);
+    await k.setInputFiles('#kInM', [5, 3, 1, 4, 2].map(c => D('cilindro_' + c + '_alfa_166.csv'))); await k.waitForTimeout(1200);
+    await k.fill('#kIyO', '1-2-4-5-3'); await k.click('#kIyGo'); await k.waitForTimeout(600);
+    check('inyectores en la app: Alfa 166 2.4 JTD (un archivo por cilindro, Ortu) → 5 cilindros, señala el 5 (largo) y el 4 (corto)', await KE(() => { const t = $('kPaso').textContent; return /5 \/ 5/.test(t) && /Cilindro 5: Ti main un 1[5-7],\d+ % más largo/.test(t) && /Cilindro 4: Ti main más corto/.test(t) && [...document.querySelectorAll('#kPaso .skTb')].filter(t => /Main frente a la media/.test(t.textContent)).map(t => t.tBodies[0].rows.length)[0] === 5; }), JSON.stringify(await KE(() => { const t = $('kPaso').textContent; return [/5 \/ 5/.test(t), (t.match(/Cilindro 5: Ti main[^%]*%[^)]{0,20}/) || [''])[0], /Cilindro 4: Ti main más corto/.test(t), 0]; })));
     check('procedimientos: sin errores JS', ke.length === 0, ke.join(' | '));
     await k.close();
   }

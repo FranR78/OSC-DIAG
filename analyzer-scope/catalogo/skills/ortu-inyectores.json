@@ -1,0 +1,276 @@
+{
+ "formato": "analyzer-scope-reglas/1",
+ "paquete": "ortu-inyectores",
+ "nombre": "Ortu · Equilibrio de inyectores diésel",
+ "autor": "J.A. Ortúñez",
+ "version": "2026.12.12",
+ "aviso": "Compara el Ti main de cada cilindro con la media (corrección relativa) en diésel common rail. Tolerancia del 10 % orientativa: sustitúyela por la del fabricante. No cubre los inyectores de gasolina ni sustituye al banco de pruebas; caudal y corrección absoluta son estimaciones.",
+ "acceso": "libre",
+ "reglas": [
+  {
+   "id": "ORT-INY-01",
+   "tema": "equilibrio-inyectores",
+   "sintoma": "Cilindro {cil}: Ti main un {valor} % más largo que la media de los main",
+   "contexto": {
+    "combustible": [
+     "diesel"
+    ]
+   },
+   "si": [
+    {
+     "medida": "iny_main_desv_pct",
+     "op": ">",
+     "valor": 10,
+     "por_cilindro": true
+    }
+   ],
+   "confianza": "media",
+   "etiqueta": "Medido",
+   "causas": [
+    {
+     "texto": "Inyector del cilindro {cil} que entrega menos caudal (tobera obstruida o desgastada, fuga interna): la UCE alarga su pulso para igualar la marcha",
+     "etiqueta": "Inferido",
+     "separar": "Retorno alto en ese inyector = fuga interna"
+    },
+    {
+     "texto": "Falta de compresión en el cilindro {cil}: la UCE ve menos aporte y también alarga el pulso",
+     "etiqueta": "Inferido",
+     "separar": "Compresión relativa del cilindro {cil}"
+    }
+   ],
+   "comprobaciones": [
+    {
+     "texto": "Leer las correcciones de caudal por cilindro en la UCE",
+     "tipo": "prueba",
+     "donde": "Toma de diagnosis (OBD)",
+     "estado": "Motor a temperatura, a ralentí estable",
+     "herramienta": "Equipo de diagnosis",
+     "pasos": [
+      "Entra en la UCE del motor, parámetros.",
+      "Busca la corrección de caudal o de suavidad de marcha de cada cilindro.",
+      "Compara con el Ti medido."
+     ],
+     "esperado": "Correcciones pequeñas y repartidas, dentro de lo que marque el fabricante",
+     "si_bien": "La UCE no compensa ese cilindro: repite la medida con el mismo criterio de corte en todos.",
+     "si_mal": "La UCE confirma que compensa el cilindro {cil}: separa inyector de compresión con el retorno y la compresión relativa."
+    },
+    {
+     "texto": "Prueba de caudal de retorno de los inyectores",
+     "tipo": "prueba",
+     "donde": "Retornos de los inyectores (probetas o kit de retorno)",
+     "estado": "Motor a temperatura, a ralentí y luego con acelerones; según el método del fabricante",
+     "herramienta": "Kit de probetas de retorno",
+     "pasos": [
+      "Desconecta los retornos y conecta una probeta a cada inyector.",
+      "Haz funcionar el motor el tiempo que marque el fabricante.",
+      "Compara el volumen de cada probeta."
+     ],
+     "esperado": "Volúmenes parecidos en todos; el fabricante da el máximo",
+     "si_bien": "El retorno del cilindro {cil} es normal: sigue con las correcciones de la UCE y la compresión.",
+     "si_mal": "Retorno alto en el cilindro {cil}: fuga interna del inyector. Revisión o sustitución."
+    },
+    {
+     "texto": "Compresión relativa del cilindro {cil}",
+     "tipo": "prueba",
+     "donde": "Procedimiento «Integridad mecánica» de la app",
+     "estado": "Motor sin arrancar (inyectores desconectados o regulador desconectado)",
+     "herramienta": "Pinza de corriente de alta + osciloscopio",
+     "esperado": "El cilindro {cil} comprime como los demás",
+     "si_bien": "La mecánica está bien: el inyector es lo más probable.",
+     "si_mal": "Compresión baja en el cilindro {cil}: la UCE compensa la falta de aporte alargando el Ti. Revisa la mecánica antes de cambiar el inyector."
+    },
+    {
+     "texto": "Resistencia de la bobina del inyector y estado del circuito",
+     "tipo": "medida",
+     "donde": "Conector del inyector del cilindro {cil}",
+     "estado": "Contacto quitado, conector desenchufado",
+     "herramienta": "Polímetro",
+     "esperado": "La que indique el fabricante (inyectores electromagnéticos: compara con los demás)",
+     "si_mal": "Resistencia fuera de valor o distinta del resto: bobina o cableado."
+    }
+   ],
+   "fuente": "Plantilla «Prueba inyectores diésel Piloto-Pre-Main (Oscilograma)», J.A. Ortúñez (Ortu Automoción), 2026",
+   "estado": "borrador"
+  },
+  {
+   "id": "ORT-INY-02",
+   "tema": "equilibrio-inyectores",
+   "sintoma": "Cilindro {cil}: Ti main más corto que la media de los main ({valor} %)",
+   "contexto": {
+    "combustible": [
+     "diesel"
+    ]
+   },
+   "si": [
+    {
+     "medida": "iny_main_desv_pct",
+     "op": "<",
+     "valor": -10,
+     "por_cilindro": true
+    }
+   ],
+   "confianza": "media",
+   "etiqueta": "Medido",
+   "causas": [
+    {
+     "texto": "Inyector del cilindro {cil} que entrega de más: la UCE acorta su pulso",
+     "etiqueta": "Inferido",
+     "separar": "Correcciones de caudal por cilindro en la UCE"
+    },
+    {
+     "texto": "Codificación del inyector mal grabada o inyectores cambiados de posición",
+     "etiqueta": "Inferido",
+     "separar": "Comparar los códigos grabados con los de cada inyector"
+    }
+   ],
+   "comprobaciones": [
+    {
+     "texto": "Leer las correcciones de caudal por cilindro en la UCE",
+     "tipo": "prueba",
+     "donde": "Toma de diagnosis (OBD)",
+     "estado": "Motor a temperatura, a ralentí estable",
+     "herramienta": "Equipo de diagnosis",
+     "pasos": [
+      "Entra en la UCE del motor, parámetros.",
+      "Busca la corrección de caudal o de suavidad de marcha de cada cilindro.",
+      "Compara con el Ti medido."
+     ],
+     "esperado": "Correcciones pequeñas y repartidas, dentro de lo que marque el fabricante",
+     "si_bien": "La UCE no compensa ese cilindro: repite la medida con el mismo criterio de corte en todos.",
+     "si_mal": "La UCE confirma que compensa el cilindro {cil}: separa inyector de compresión con el retorno y la compresión relativa."
+    },
+    {
+     "texto": "Comprobar la codificación (IMA/IQA/C2I) de cada inyector en la UCE",
+     "tipo": "prueba",
+     "donde": "UCE del motor y etiqueta de cada inyector",
+     "estado": "Contacto puesto",
+     "herramienta": "Equipo de diagnosis",
+     "pasos": [
+      "Lee los códigos de inyector grabados en la UCE.",
+      "Compáralos con el código impreso en cada inyector y en su posición."
+     ],
+     "esperado": "Cada código grabado coincide con el del inyector montado en ese cilindro",
+     "si_mal": "Código mal grabado o inyectores cambiados de sitio: grábalo bien y repite la medida."
+    },
+    {
+     "texto": "Prueba de caudal de retorno de los inyectores",
+     "tipo": "prueba",
+     "donde": "Retornos de los inyectores (probetas o kit de retorno)",
+     "estado": "Motor a temperatura, a ralentí y luego con acelerones; según el método del fabricante",
+     "herramienta": "Kit de probetas de retorno",
+     "pasos": [
+      "Desconecta los retornos y conecta una probeta a cada inyector.",
+      "Haz funcionar el motor el tiempo que marque el fabricante.",
+      "Compara el volumen de cada probeta."
+     ],
+     "esperado": "Volúmenes parecidos en todos; el fabricante da el máximo",
+     "si_bien": "El retorno del cilindro {cil} es normal: sigue con las correcciones de la UCE y la compresión.",
+     "si_mal": "Retorno alto en el cilindro {cil}: fuga interna del inyector. Revisión o sustitución."
+    }
+   ],
+   "fuente": "Plantilla «Prueba inyectores diésel Piloto-Pre-Main (Oscilograma)», J.A. Ortúñez (Ortu Automoción), 2026",
+   "estado": "borrador"
+  }
+ ],
+ "notas": [
+  {
+   "id": "N-INY-01",
+   "titulo": "Prueba de equilibrio de inyectores: método y condiciones",
+   "tema": "equilibrio-inyectores",
+   "texto": "# Idea\nEn un common rail la UCE abre cada inyector con uno o varios pulsos por ciclo (piloto, pre, main, post). A ralentí regula la suavidad de marcha: si un inyector entrega menos, alarga su pulso. Un Ti main que se aleja de la media delata el cilindro que hay que revisar.\n# Condiciones para que la medida sea comparable\n- Motor a temperatura de trabajo (anótala).\n- Régimen estable, normalmente ralentí, y la misma presión de raíl en todos los cilindros.\n- Mismo criterio para cortar el Ti en la traza de todos los cilindros.\n- No manipular el circuito de alta presión con el motor en marcha y respetar los tiempos de espera del fabricante.\n# Cómo se lee\n- Corrección relativa: compara los cilindros entre sí, sin datos del fabricante. La suma de las desviaciones es cero: si uno sube, otros bajan.\n- Más largo que la media: la UCE añade tiempo para compensar su aporte. Más corto: lo contrario.\n- Más del 10 % en un cilindro: diagnosis más exhaustiva del inyector o del motor. Una tolerancia más estricta (p. ej. ±3 %) no basta como criterio en ese caso.\n- Si todos se desvían en el mismo sentido, la corrección relativa no lo ve (la media se mueve con ellos): hace falta el Ti objetivo (corrección absoluta).\n- Antes de actuar, comprueba el nº de cilindros y los datos: un dato mal puesto da desviaciones enormes en todos y no indica un inyector averiado.",
+   "valores": [
+    {
+     "magnitud": "Tolerancia orientativa entre cilindros",
+     "valor": 10,
+     "unidad": "%",
+     "condicion": "criterio de la plantilla; sustitúyela por la del fabricante"
+    }
+   ],
+   "fuente": "Plantilla «Prueba inyectores diésel Piloto-Pre-Main (Oscilograma)», J.A. Ortúñez (Ortu Automoción), 2026"
+  },
+  {
+   "id": "N-INY-02",
+   "titulo": "Qué tramo de la señal es el Ti según el inyector",
+   "tema": "equilibrio-inyectores",
+   "texto": "# Tramo que indica la centralita (fases A–F de la traza)\n- Bosch electromagnético: C–F (excitación hasta el final de la desconexión). Retardo de apertura A–C de 100 µs en el ejemplo.\n- Bosch piezoeléctrico: C–E.\n- Siemens piezoeléctrico: C–E (la centralita indica entre C y F).\n- Denso electromagnético: A–D (activación hasta el comienzo de la desconexión).\n- Delphi electromagnético: A–D.\n- Denso piezoeléctrico: C–E (la nota indica entre C y F).\n# Cómo lo mide Analyzer\n- Electromagnéticos: el pulso eléctrico completo, cortado a la mitad del nivel del pulso, sin restar retardo. Para C–F en Bosch habría que restar A–C.\n- Piezoeléctricos (tensión): de C (90 % de la carga) a F (10 %, vuelve al reposo).\n- DELPHI-SLIM, DENSO-SLIM y PIEZO-SLIM: umbrales propios relativos al pico de la señal (perfiles de Ortu).\n- Corriente de carga y descarga (piezo): cada pareja de pulsos + y − se une en una inyección.\n- Lo importante es usar el mismo criterio en todos los cilindros.",
+   "valores": [
+    {
+     "magnitud": "Ti Bosch electromagnético C–F",
+     "valor": 600.5,
+     "unidad": "µs",
+     "condicion": "ejemplo del documento"
+    },
+    {
+     "magnitud": "Ti Bosch piezoeléctrico C–E",
+     "valor": 510,
+     "unidad": "µs",
+     "condicion": "ejemplo del documento"
+    },
+    {
+     "magnitud": "Ti Siemens piezoeléctrico C–E",
+     "valor": 485,
+     "unidad": "µs",
+     "condicion": "Peugeot 307 2.0 8HY, ralentí, 260 bar (ejemplo del documento)"
+    },
+    {
+     "magnitud": "Ti Denso electromagnético A–D",
+     "valor": 900,
+     "unidad": "µs",
+     "condicion": "ejemplo del documento"
+    },
+    {
+     "magnitud": "Ti Delphi electromagnético A–D",
+     "valor": 776,
+     "unidad": "µs",
+     "condicion": "ejemplo del documento"
+    },
+    {
+     "magnitud": "Ti Denso piezoeléctrico C–E",
+     "valor": 295,
+     "unidad": "µs",
+     "condicion": "ejemplo del documento"
+    }
+   ],
+   "fuente": "«Cartografía inyector common rail», J.A. Ortúñez (Ortu Automoción)"
+  },
+  {
+   "id": "N-INY-03",
+   "titulo": "Cálculos de la plantilla: desviación, caudal y corrección absoluta",
+   "tema": "equilibrio-inyectores",
+   "texto": "# Fórmulas\n- Ti total = piloto + pre + main + post (solo si hay main).\n- Desviación relativa (%) = (Ti main − media de los main) × 100 / media. La post no interviene.\n- Corrección absoluta (mm³) = 12 × (Ti main − Ti objetivo) / 1000: 12 mm³ por cada ms de diferencia (la presión se simplifica).\n- Caudal estimado (mm³) = Ti (µs) × presión del raíl (bar) / 35000.\n- Masa (mg) = mm³ × densidad (0,84 g/cm³).\n# Límites\n- La corrección absoluta está pendiente de verificación en algunos sistemas (nota del autor): orientativa.\n- Modelo simplificado: el caudal real depende de la presión de forma no lineal y del tipo de inyector. Sirve para comparar, no sustituye al banco de pruebas.",
+   "valores": [
+    {
+     "magnitud": "Factor de corrección absoluta",
+     "valor": 12,
+     "unidad": "mm³/ms"
+    },
+    {
+     "magnitud": "Constante de caudal",
+     "valor": 35000,
+     "unidad": "µs·bar/mm³",
+     "condicion": "Q = Ti · P / 35000, relación empírica"
+    },
+    {
+     "magnitud": "Densidad del gasóleo",
+     "valor": 840,
+     "unidad": "kg/m³"
+    }
+   ],
+   "fuente": "Plantilla «Prueba inyectores diésel Piloto-Pre-Main (Oscilograma)», J.A. Ortúñez (Ortu Automoción), 2026"
+  },
+  {
+   "id": "N-INY-04",
+   "titulo": "Cómo capturar para la prueba",
+   "tema": "equilibrio-inyectores",
+   "texto": "# Formas de captura\n- Un canal por cilindro, en orden de cilindros (A = 1, B = 2…) o en orden de inyección (con 1-3-4-2: A = 1, B = 3, C = 4, D = 2).\n- Todos en un canal (inyecciones seguidas): se indica el orden de inyección y a qué cilindro pertenece la primera; la app reparte las inyecciones y promedia las de cada cilindro.\n- Un archivo por cilindro: se cargan juntos y se ordenan por el número del nombre.\n# Señal\n- Corriente con pinza (electromagnéticos): si el nivel baja al mantener abierto, la app une las interrupciones para no partir el pulso.\n- Tensión del inyector electromagnético: baja mientras está activado; el pico de desconexión no cuenta.\n- Piezo: tensión, o corriente de carga y descarga.\n- La app promedia las inyecciones con el mismo nº de pulsos y avisa si los cilindros no coinciden.\n- Revisa siempre que las bandas cubren justo los pulsos (ver la señal en el osciloscopio).",
+   "fuente": "Plantilla «Prueba inyectores diésel Piloto-Pre-Main (Oscilograma)», J.A. Ortúñez (Ortu Automoción), 2026"
+  },
+  {
+   "id": "N-INY-05",
+   "titulo": "Antes de cambiar un inyector",
+   "tema": "equilibrio-inyectores",
+   "texto": "El diagnóstico de un inyector se confirma con más pruebas:\n- Caudal de retorno.\n- Lectura de correcciones por cilindro en la centralita.\n- Compresión del cilindro.\n- Resistencia de la bobina y estado del circuito.\n- Codificación del inyector grabada en la UCE (tras sustituir uno).",
+   "fuente": "Plantilla «Prueba inyectores diésel Piloto-Pre-Main (Oscilograma)», J.A. Ortúñez (Ortu Automoción), 2026"
+  }
+ ]
+}

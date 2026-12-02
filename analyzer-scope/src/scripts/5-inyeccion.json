@@ -3,17 +3,18 @@
  "id": "FR-INY-01",
  "nombre": "Inyección",
  "autor": "Fran Rosales",
- "version": "2026.11.25",
+ "version": "2026.12.12",
  "estado": "borrador",
  "combustible": [
   "gasolina",
   "diesel"
  ],
- "sintomas": "Humo negro, golpeteo, consumo alto, falla un inyector, arranque en frío difícil.",
+ "sintomas": "Humo negro, golpeteo, consumo alto, falla un inyector, arranque en frío difícil, ralentí irregular en diésel.",
  "descripcion": "Aporte por cilindro en diésel y forma de la corriente del inyector.",
  "skills": [
   "aporte-cilindro",
-  "corriente-inyector"
+  "corriente-inyector",
+  "equilibrio-inyectores"
  ],
  "pasos": [
   {
@@ -112,6 +113,88 @@
    ],
    "ojo": [
     "Si el fallo cambia con la temperatura, repite en caliente y mira en la hoja de fase cuántas inyecciones da la UCE a ese inyector (caso D4CB). [Fuente págs. 82–86]"
+   ]
+  },
+  {
+   "id": "INY-E",
+   "titulo": "Equilibrio de inyectores diésel (Ti por cilindro)",
+   "combustible": [
+    "diesel"
+   ],
+   "canales": [
+    {
+     "canal": "A",
+     "senal": "Inyector 1",
+     "sonda": "Pinza de corriente (o punta 10:1 en tensión)",
+     "rango": "±20 A",
+     "entidad": "inyector"
+    },
+    {
+     "canal": "B",
+     "senal": "Inyector 2",
+     "sonda": "Pinza de corriente (o punta 10:1 en tensión)",
+     "rango": "±20 A",
+     "entidad": "inyector"
+    },
+    {
+     "canal": "C",
+     "senal": "Inyector 3",
+     "sonda": "Pinza de corriente (o punta 10:1 en tensión)",
+     "rango": "±20 A",
+     "entidad": "inyector"
+    },
+    {
+     "canal": "D",
+     "senal": "Inyector 4",
+     "sonda": "Pinza de corriente (o punta 10:1 en tensión)",
+     "rango": "±20 A",
+     "entidad": "inyector"
+    }
+   ],
+   "como": [
+    "Un canal por inyector: canal A = cilindro 1, B = 2, C = 3, D = 4 (o siguiendo el orden de inyección; se indica al analizar). [Fuente: Ortu]",
+    "Electromagnéticos: pinza de corriente puesta a cero en un cable de cada inyector, o punta en el mando (la tensión baja mientras está activado). [Fuente: Ortu]",
+    "Piezoeléctricos: tensión del inyector; el Ti va del 90 % de la carga (C) al 10 % (F). [Fuente: Ortu]",
+    "Con un solo canal: todas las inyecciones seguidas en él (p. ej. pinza en el común de los inyectores); se indica el orden de inyección y a qué cilindro corresponde la primera. [Fuente: Ortu]",
+    "También vale un CSV por cilindro: «Un archivo por cilindro…». [Fuente: Ortu]"
+   ],
+   "maniobra": [
+    {
+     "fase": "Ralentí estable",
+     "tipo": "ralenti",
+     "s": 0.4,
+     "rpm": [
+      800,
+      800
+     ],
+     "hacer": "Motor a temperatura, ralentí estable, sin consumidores. Captura al menos tres ciclos (unos 0,4 s a 800 RPM). [Fuente: Ortu]"
+    }
+   ],
+   "requisitos": {
+    "fs_min": 200000,
+    "rpm_max": 900,
+    "criterio": "inyectores"
+   },
+   "mirar": "El Ti main de cada cilindro frente a la media: la UCE alarga el pulso del inyector que entrega menos y acorta el del que entrega más.",
+   "fuente": "Método «Prueba de inyectores diésel» y «Cartografía inyector common rail» de J.A. Ortúñez (Ortu Automoción).",
+   "antes": [
+    "Motor a temperatura de trabajo y ralentí estable; anota la temperatura. [Fuente: Ortu]",
+    "Misma presión de raíl para todos los cilindros (léela con el equipo de diagnosis). [Fuente: Ortu]",
+    "No manipules el circuito de alta presión con el motor en marcha y respeta los tiempos de espera del fabricante. [Fuente: Ortu]"
+   ],
+   "validar": [
+    "Se ven las inyecciones completas de los cuatro canales, sin cortar. [Inferido]",
+    "Todos los cilindros con el mismo nº de pulsos (piloto, pre, main…); si no, canal o tramo equivocado. [Fuente: Ortu]"
+   ],
+   "leer": [
+    "Desviación del main frente a la media: con más del 10 %, diagnosis más exhaustiva del inyector o del motor. [Fuente: Ortu]",
+    "Ti más largo que la media: la UCE compensa un inyector que entrega poco. Más corto: entrega de más. [Fuente: Ortu]",
+    "Si todos se desvían en el mismo sentido, la comparación relativa no lo ve: usa el Ti objetivo (corrección absoluta). [Fuente: Ortu]"
+   ],
+   "ojo": [
+    "El Ti depende de dónde se corta el pulso: mismo criterio en todos los cilindros. [Fuente: Ortu]",
+    "Un nº de cilindros mal puesto da desviaciones enormes en todos y no indica un inyector averiado. [Fuente: Ortu]",
+    "Confirma con retorno de inyectores, correcciones en la UCE, compresión y resistencia de la bobina antes de cambiar nada. [Fuente: Ortu]"
    ]
   },
   {

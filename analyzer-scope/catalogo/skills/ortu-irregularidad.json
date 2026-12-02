@@ -1,0 +1,143 @@
+{
+ "formato": "analyzer-scope-reglas/1",
+ "paquete": "ortu-irregularidad",
+ "nombre": "Ortu · Irregularidad de marcha (RPM-Stroke)",
+ "autor": "J.A. Ortúñez",
+ "version": "2026.12.12",
+ "aviso": "Notas didácticas del simulador RPM-Stroke para entender el análisis del sensor de cigüeñal (aporte por cilindro). Sin reglas: los valores salen de un modelo, no de medidas ni de fabricante.",
+ "acceso": "libre",
+ "reglas": [],
+ "notas": [
+  {
+   "id": "N-IRR-01",
+   "titulo": "Irregularidad de marcha: por qué el cigüeñal acelera y frena en cada ciclo",
+   "tema": "aporte-cilindro",
+   "texto": "# Idea\nCada cilindro empuja solo en su expansión y frena en su compresión. El par total varía a lo largo de los 720° y el volante lo suaviza: la velocidad del cigüeñal sube en cada combustión y baja en cada compresión. Eso es lo que mide el análisis del sensor de cigüeñal (aporte de cada cilindro).\n# Fórmulas del modelo\n- Grado de irregularidad δ = (rpm máx − rpm mín) / rpm media × 100.\n- Velocidad: ½·J·ω² = ½·J·ω₀² + ∫ T_neto dθ (T_neto = par total − par medio).\n- Inercia J = 0,18 + J extra + N × 0,012 kg·m².\n- Velocidad del pistón v_p = ω·r·(sen θ + λ/2·sen 2θ), con λ = r/L (0,30 con r = 43 mm, L = 143 mm).\n- Velocidad media del pistón c_m = 2·S·n (S = carrera, n en rev/s).\n# Qué cambia la irregularidad\n- Más cilindros: más pulsos por ciclo, menos δ.\n- Más inercia (volante): menos δ.\n- Menos régimen: mucha más δ (en el arranque el cigüeñal casi se para en cada compresión).\n- Con encendido uniforme, el orden de encendido no cambia el par total sano; sí cambia cómo se ve un fallo.\n# Aviso\nModelo didáctico: los pulsos de gas, los factores de fallo y los bicilíndricos desiguales son supuestos, no medidas. Los motores en V se tratan en línea.",
+   "fuente": "Simulador «RPM-Stroke» (irregularidad de marcha de motores de 1 a 12 cilindros), J.A. Ortúñez (Ortu Automoción), 2026"
+  },
+  {
+   "id": "N-IRR-02",
+   "titulo": "Grado de irregularidad según el nº de cilindros (modelo)",
+   "tema": "aporte-cilindro",
+   "texto": "Valores del simulador con motor sano, carrera 86 mm, 500 cc por cilindro y volante de 0,18 kg·m² + 0,012 por cilindro. Sirven para entender el orden de magnitud, no como valor de fabricante.\n- A 1500 RPM la irregularidad cae del 3,8 % (1 cilindro) al 0,3 % (12).\n- En arranque (250 RPM) es enorme: del 99 % (1 cilindro) al 9 % (12). Por eso la compresión relativa se mide en el arrastre: cada compresión frena el cigüeñal de forma visible.\n- Si las RPM mínimas bajan por debajo del 5 % del régimen medio, el motor se calaría y el modelo deja de valer.",
+   "valores": [
+    {
+     "magnitud": "δ 1 cil.",
+     "valor": 3.76,
+     "unidad": "%",
+     "condicion": "1500 RPM, modelo didáctico"
+    },
+    {
+     "magnitud": "δ 2 cil.",
+     "valor": 2.94,
+     "unidad": "%",
+     "condicion": "1500 RPM, modelo didáctico"
+    },
+    {
+     "magnitud": "δ 3 cil.",
+     "valor": 2.73,
+     "unidad": "%",
+     "condicion": "1500 RPM, modelo didáctico"
+    },
+    {
+     "magnitud": "δ 4 cil.",
+     "valor": 1.93,
+     "unidad": "%",
+     "condicion": "1500 RPM, modelo didáctico"
+    },
+    {
+     "magnitud": "δ 5 cil.",
+     "valor": 2.13,
+     "unidad": "%",
+     "condicion": "1500 RPM, modelo didáctico"
+    },
+    {
+     "magnitud": "δ 6 cil.",
+     "valor": 1.41,
+     "unidad": "%",
+     "condicion": "1500 RPM, modelo didáctico"
+    },
+    {
+     "magnitud": "δ 8 cil.",
+     "valor": 1.15,
+     "unidad": "%",
+     "condicion": "1500 RPM, modelo didáctico"
+    },
+    {
+     "magnitud": "δ 10 cil.",
+     "valor": 0.65,
+     "unidad": "%",
+     "condicion": "1500 RPM, modelo didáctico"
+    },
+    {
+     "magnitud": "δ 12 cil.",
+     "valor": 0.27,
+     "unidad": "%",
+     "condicion": "1500 RPM, modelo didáctico"
+    },
+    {
+     "magnitud": "δ 1 cil.",
+     "valor": 99.18,
+     "unidad": "%",
+     "condicion": "250 RPM (arranque), modelo didáctico"
+    },
+    {
+     "magnitud": "δ 2 cil.",
+     "valor": 87.63,
+     "unidad": "%",
+     "condicion": "250 RPM (arranque), modelo didáctico"
+    },
+    {
+     "magnitud": "δ 3 cil.",
+     "valor": 77.45,
+     "unidad": "%",
+     "condicion": "250 RPM (arranque), modelo didáctico"
+    },
+    {
+     "magnitud": "δ 4 cil.",
+     "valor": 67.75,
+     "unidad": "%",
+     "condicion": "250 RPM (arranque), modelo didáctico"
+    },
+    {
+     "magnitud": "δ 5 cil.",
+     "valor": 59.61,
+     "unidad": "%",
+     "condicion": "250 RPM (arranque), modelo didáctico"
+    },
+    {
+     "magnitud": "δ 6 cil.",
+     "valor": 51.82,
+     "unidad": "%",
+     "condicion": "250 RPM (arranque), modelo didáctico"
+    },
+    {
+     "magnitud": "δ 8 cil.",
+     "valor": 37.17,
+     "unidad": "%",
+     "condicion": "250 RPM (arranque), modelo didáctico"
+    },
+    {
+     "magnitud": "δ 10 cil.",
+     "valor": 21.75,
+     "unidad": "%",
+     "condicion": "250 RPM (arranque), modelo didáctico"
+    },
+    {
+     "magnitud": "δ 12 cil.",
+     "valor": 9.44,
+     "unidad": "%",
+     "condicion": "250 RPM (arranque), modelo didáctico"
+    }
+   ],
+   "fuente": "Simulador «RPM-Stroke» (irregularidad de marcha de motores de 1 a 12 cilindros), J.A. Ortúñez (Ortu Automoción), 2026"
+  },
+  {
+   "id": "N-IRR-03",
+   "titulo": "Cómo se ve un cilindro que falla en la velocidad del cigüeñal",
+   "tema": "aporte-cilindro",
+   "texto": "# Tres fallos del simulador (supuestos didácticos)\n- Falta de compresión: compresión al 25 % y expansión al 35 %. Frena menos al comprimir, pero apenas empuja.\n- Fuga de válvulas: compresión al 55 % y expansión al 20 %.\n- Fallo de encendido o inyección: comprime normal pero no hay combustión; solo reexpande el aire.\n# Cómo separarlos con el análisis del cigüeñal\n- A régimen estable, los tres dan un hueco en la subida de velocidad del cilindro que falla.\n- En el tramo sin combustión (motor arrastrado o al parar), solo la mecánica cuenta: si el cilindro sigue bajo, compresión o válvulas; si ahí está bien, combustión (encendido o inyección).\n- Los cilindros que comparten ángulo de muñequilla (con 1-3-4-2: 1 con 4 y 2 con 3) pasan por el PMS a la vez: sin sincronismo de fase, cada cilindro señalado puede ser su pareja.",
+   "fuente": "Simulador «RPM-Stroke» (irregularidad de marcha de motores de 1 a 12 cilindros), J.A. Ortúñez (Ortu Automoción), 2026"
+  }
+ ]
+}
