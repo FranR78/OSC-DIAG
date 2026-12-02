@@ -30,7 +30,7 @@ const spanish = t => [...new Set((t.replace(/Ortu (&amp; |& )?(Rosales )?Automoc
 
   console.log('\n1 · Arranque');
   check('título con los créditos', (await p.title()).includes('J.A.Ortúñez') && (await p.title()).includes('Fran Rosales'));
-  check('nueve pestañas', (await p.$$eval('#tabs .tab', e => e.map(x => x.textContent))).join('|') === 'Osciloscopio|Diagrama de distribución|Compresión relativa|Procedimientos|Diagnóstico|Unir y convertir CSV|GIF|Instrucciones|Objetivo');
+  check('diez pestañas', (await p.$$eval('#tabs .tab', e => e.map(x => x.textContent))).join('|') === 'Osciloscopio|Diagrama de distribución|Compresión relativa|Debímetro|Procedimientos|Diagnóstico|Unir y convertir CSV|GIF|Instrucciones|Objetivo');
   check('ajustes de canales visibles por defecto', await E(() => !document.getElementById('leftp').classList.contains('nos')));
   check('sección «Sincronización» plegada por defecto', await E(() => document.getElementById('sBox').hidden));
   check('«Regla de fase» e «Identificación de cilindros» desplegadas al iniciar', await E(() => !$('bPh').hidden && !$('bCy').hidden && $('oPh').checked && $('oCy').checked));
@@ -109,7 +109,7 @@ const spanish = t => [...new Set((t.replace(/Ortu (&amp; |& )?(Rosales )?Automoc
   await click('#lEN'); await p.waitForTimeout(300);
   const left = [];
   const tabTxt = () => E(() => { let bt = document.body.innerText; [...document.querySelectorAll('#ex option')].slice(1).forEach(op => { bt = bt.split(op.textContent).join(''); }); const o = [bt]; document.querySelectorAll('[title],[placeholder]').forEach(e => { ['title', 'placeholder'].forEach(a => { const v = e.getAttribute(a); if (v) o.push(v); }); }); return o.join('\n'); });
-  for (const t of ['#tabS', '#tabD', '#tabC', '#tabK', '#tabX', '#tabF', '#tabG', '#tabI', '#tabO']) { await click(t); await p.waitForTimeout(150); if (t === '#tabK') await E(() => document.querySelectorAll('.skD').forEach(e => { e.hidden = true; })); left.push(...spanish(await tabTxt())); }
+  for (const t of ['#tabS', '#tabD', '#tabC', '#tabM', '#tabK', '#tabX', '#tabF', '#tabG', '#tabI', '#tabO']) { await click(t); await p.waitForTimeout(150); if (t === '#tabK') await E(() => document.querySelectorAll('.skD').forEach(e => { e.hidden = true; })); left.push(...spanish(await tabTxt())); }
   check('sin texto en español en inglés (todas las pestañas)', left.length === 0, JSON.stringify([...new Set(left)]));
   check('mensajes de estado traducidos', await E(() => { st('Nada que exportar.'); return document.getElementById('st').textContent; }) === 'Nothing to export.');
   await click('#tabS'); await click('#lES'); await p.waitForTimeout(200);
@@ -265,6 +265,13 @@ const spanish = t => [...new Set((t.replace(/Ortu (&amp; |& )?(Rosales )?Automoc
   check('validación de paquetes', await E(() => rgValida({ paquete: 'xx', reglas: [{ id: 'a', sintoma: 's', si: [{ medida: 'rpm', op: '~' }] }] }).length === 1));
   await click('#tabS');
 
+  console.log('\n15c · Debímetro (hoja de Ortu, ejemplo Fiat Ducato 2.2)');
+  await click('#tabM'); await p.waitForTimeout(100); await click('#dbEj'); await p.waitForTimeout(100);
+  { const r = await E(() => { const o = dbCalc(); return [o.cal[0], o.cal[1], o.rv, o.dpf, o.ft, o.fr]; });
+    const ok = [1324.8, 474.06, 90.81, 70.45, 19.19, 17.42].every((v, i) => Math.abs(r[i] - v) < 0.05);
+    check('debímetro: MAF calc 1324,8 mg/ciclo, 474,06 kg/h, rend. 90,8 %, DPF 70,45 %, comb. 19,19/17,42', ok, JSON.stringify(r)); }
+  await click('#tabS');
+
   console.log('\n15b · Compresión relativa (pinza de arranque + inyector 1, C4 1.6 HDi con 2 cilindros lavados)');
   await p.setInputFiles('#fi', D('arranque_inyector_1_c4_hdi.csv')); await p.waitForTimeout(800);
   await E(() => { eng.n = 4; eng.order = [1, 3, 4, 2]; });
@@ -396,7 +403,7 @@ const spanish = t => [...new Set((t.replace(/Ortu (&amp; |& )?(Rosales )?Automoc
     await q.click('#gMo .gb'); await q.click('#bMD');
     check('«Motor» abre el diagrama de distribución (ya no está en el selector de vista)', await q.evaluate(() => curTab === 'D' && $('bVw').textContent.startsWith('Diagrama')) && !(await vis('#tPms')));
     await q.click('#bVw');
-    check('selector de vista: sin diagrama ni compresión, que van en «Motor»', await vis('#tabS') && !(await vis('#tabD')) && !(await vis('#tabC')));
+    check('selector de vista: sin diagrama ni compresión, que van en «Motor»', await vis('#tabS') && !(await vis('#tabD')) && !(await vis('#tabC')) && !(await vis('#tabM')));
     await q.keyboard.press('Escape');
     await q.click('#bVw'); await q.click('#tabS');
     await q.click('#bMore'); await q.click('#bThm');

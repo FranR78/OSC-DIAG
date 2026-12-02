@@ -3,6 +3,9 @@
 Una entrada por entrega. La versión sale de `src/version.txt` y se ve en el menú ☰, en la pestaña «Objetivo» y en el pie del PDF.
 Política: subir `version.txt` en cada entrega y poner la etiqueta git `scope-<versión>` en el commit entregado.
 
+## 2026.12.12
+- **Debímetro (MAF, EGR y DPF)** — método de J.A. Ortúñez (Ortu Automoción), fórmulas de su hoja «Cálculo debímetro MAF» (10-09-2026). Pestaña nueva (en la vista nueva, en «Motor»): con cilindrada, cilindros, rpm, % EGR absoluta, MAP, MAF medido y presión diferencial del DPF calcula la masa de aire teórica, la EGR, el MAF que debería medir el debímetro, el rendimiento volumétrico, la obstrucción del DPF (ΔP·200 / MAF kg/h) y el combustible teórico y real. Diésel, gasolina indirecta (EGR ×0,25) y directa (×0,45). Botón con el ejemplo de la Ducato 2.2.
+
 ## 2026.12.11
 - Nombre y parámetro de canal escapados en el selector de cilindros (un CSV con HTML en la cabecera ya no se inyecta).
 - Test: `PW_CHROMIUM=/ruta npm test` si Playwright no encuentra su navegador; README al día (223 comprobaciones).

@@ -102,7 +102,7 @@
 </div>
 </section>
 <section class="card">
-<div id="tabs"><button class="tab on" id="tabS">Osciloscopio</button><button class="tab" id="tabD">Diagrama de distribución</button><button class="tab" id="tabC">Compresión relativa</button><button class="tab" id="tabK">Procedimientos</button><button class="tab" id="tabX">Diagnóstico</button><button class="tab" id="tabF">Unir y convertir CSV</button><button class="tab" id="tabG">GIF</button><button class="tab" id="tabI">Instrucciones</button><button class="tab" id="tabO">Objetivo</button></div>
+<div id="tabs"><button class="tab on" id="tabS">Osciloscopio</button><button class="tab" id="tabD">Diagrama de distribución</button><button class="tab" id="tabC">Compresión relativa</button><button class="tab" id="tabM">Debímetro</button><button class="tab" id="tabK">Procedimientos</button><button class="tab" id="tabX">Diagnóstico</button><button class="tab" id="tabF">Unir y convertir CSV</button><button class="tab" id="tabG">GIF</button><button class="tab" id="tabI">Instrucciones</button><button class="tab" id="tabO">Objetivo</button></div>
 <div id="viewS">
 <div id="tb">
 <div id="chips" class="nu"></div>
@@ -125,6 +125,7 @@
 <button class="tog" id="tAnm" title="Pistones y válvulas según el ángulo de cigüeñal de la señal">Animación del motor</button>
 <button id="bMD" class="nu">Diagrama de distribución…</button>
 <button id="bMC" class="nu">Compresión relativa…</button>
+<button id="bMM" class="nu">Debímetro (MAF, EGR y DPF)…</button>
 <button id="bDrw" class="nu">Configurar fase y cilindros…</button>
 <button id="bDrM" class="nu">Canales matemáticos…</button>
 </div></div>
@@ -180,6 +181,21 @@
 <p class="hint">Motor arrastrado sin arrancar. Cada compresión frena el motor de arranque y sube la corriente: el pico de cada cilindro, comparado con el mejor (100 %), indica su compresión relativa. Dice qué cilindro está peor, no si el motor está bien.</p>
 </div></div>
 </div>
+<div id="viewM" hidden><div class="fgrid">
+<div class="fbox"><b>Debímetro · MAF, EGR y DPF por parámetros</b>
+<p class="hint">Método de J.A. Ortúñez (Ortu Automoción). Datos en vivo del escáner, motor estabilizado: ralentí, media carga y aceleración.</p>
+<label>Motor <select id="dbF"><option value="diesel">Diésel</option><option value="gi">Gasolina inyección indirecta</option><option value="gd">Gasolina inyección directa</option></select></label>
+<div class="row"><label>Cilindrada (cc) <input type="number" id="dbV" value="1910" min="1" style="width:84px"></label><label>Cilindros <input type="number" id="dbZ" value="4" min="1" style="width:60px"></label></div>
+<div class="row"><label>RPM <input type="number" id="dbN" min="1" style="width:84px"></label><label>% EGR absoluta <input type="number" id="dbE" min="0" max="100" step="any" style="width:70px"></label></div>
+<label>Presión de admisión MAP absoluta (mbar) <input type="number" id="dbP" min="1" style="width:84px"></label>
+<div class="row"><label>MAF medido <input type="number" id="dbM" min="0" step="any" style="width:84px"></label><select id="dbU"><option value="mg">mg/ciclo</option><option value="kgh">kg/h</option><option value="gs">g/s</option></select></div>
+<label id="dbDl">Presión diferencial del DPF (mbar) <input type="number" id="dbD" min="0" step="any" style="width:84px"></label>
+<div class="row"><button class="p" id="dbEj">Ejemplo: Fiat Ducato 2.2</button><button id="dbCl">Vaciar medidas</button></div>
+</div>
+<div class="fbox"><b>Resultado</b><div id="dbR"></div>
+<p class="hint">MAF medido por debajo del calculado con MAP alto: aire que no pasa por el debímetro (fuga tras él) o debímetro que mide de menos. Con fuerte depresión en el colector: obstrucción de la admisión tras el debímetro. La EGR abierta baja el MAF sin crear depresión; con la EGR tapada, la masa calculada sale mayor que la real. Presión diferencial alta para el caudal: DPF obstruido.</p>
+<p class="hint">Límites: en algunos sistemas el error crece con la presión de admisión. EGR absoluta máxima: diésel 60–65 %, gasolina indirecta 15–20 %, directa 40–45 % de la masa total.</p>
+</div></div></div>
 <div id="viewF" hidden>
 <div class="fgrid">
 <div class="fbox">

@@ -2008,6 +2008,114 @@
   [
    "Lupa",
    "Magnifier"
+  ],
+  [
+   "Debímetro",
+   "Air mass meter"
+  ],
+  [
+   "Debímetro (MAF, EGR y DPF)…",
+   "Air mass meter (MAF, EGR and DPF)…"
+  ],
+  [
+   "Debímetro · MAF, EGR y DPF por parámetros",
+   "Air mass meter · MAF, EGR and DPF from live data"
+  ],
+  [
+   "Método de J.A. Ortúñez (Ortu Automoción). Datos en vivo del escáner, motor estabilizado: ralentí, media carga y aceleración.",
+   "Method by J.A. Ortúñez (Ortu Automoción). Live scan-tool data, engine stabilised: idle, mid load and acceleration."
+  ],
+  [
+   "Gasolina inyección indirecta",
+   "Petrol, port injection"
+  ],
+  [
+   "Gasolina inyección directa",
+   "Petrol, direct injection"
+  ],
+  [
+   "Cilindrada (cc)",
+   "Displacement (cc)"
+  ],
+  [
+   "% EGR absoluta",
+   "% absolute EGR"
+  ],
+  [
+   "Presión de admisión MAP absoluta (mbar)",
+   "Absolute intake pressure MAP (mbar)"
+  ],
+  [
+   "MAF medido",
+   "Measured MAF"
+  ],
+  [
+   "mg/ciclo",
+   "mg/cycle"
+  ],
+  [
+   "Presión diferencial del DPF (mbar)",
+   "DPF differential pressure (mbar)"
+  ],
+  [
+   "Ejemplo: Fiat Ducato 2.2",
+   "Example: Fiat Ducato 2.2"
+  ],
+  [
+   "Vaciar medidas",
+   "Clear readings"
+  ],
+  [
+   "Resultado",
+   "Result"
+  ],
+  [
+   "Rellena cilindrada, cilindros, rpm y MAP.",
+   "Fill in displacement, cylinders, rpm and MAP."
+  ],
+  [
+   "Masa de aire teórica total",
+   "Total theoretical air mass"
+  ],
+  [
+   "Masa de gases EGR",
+   "EGR gas mass"
+  ],
+  [
+   "MAF que debería medir el debímetro",
+   "MAF the meter should read"
+  ],
+  [
+   "Rendimiento volumétrico",
+   "Volumetric efficiency"
+  ],
+  [
+   "Obstrucción del DPF",
+   "DPF clogging"
+  ],
+  [
+   "Combustible (mg/carrera): teórico",
+   "Fuel (mg/stroke): theoretical"
+  ],
+  [
+   "real",
+   "actual"
+  ],
+  [
+   "Solo vale en ralentí o con carga estable a medio régimen.",
+   "Only valid at idle or with steady load at mid revs."
+  ],
+  [
+   "EGR por encima del 65 %: en diésel el máximo es 60–65 % de la masa total.",
+   "EGR above 65 %: in diesel engines the maximum is 60–65 % of the total mass."
+  ],
+  [
+   "EGR absoluta por encima del máximo de este sistema.",
+   "Absolute EGR above the maximum for this system."
+  ],
+  [
+   "MAF medido por debajo del calculado con MAP alto: aire que no pasa por el debímetro (fuga tras él) o debímetro que mide de menos. Con fuerte depresión en el colector: obstrucción de la admisión tras el debímetro. La EGR abierta baja el MAF sin crear depresión; con la EGR tapada, la masa calculada sale mayor que la real. Presión diferencial alta para el caudal: DPF obstruido.",
+   "Measured MAF below the calculated value with high MAP: air bypassing the meter (leak after it) or a meter reading low. With strong vacuum in the manifold: intake restriction after the meter. An open EGR lowers the MAF without creating vacuum; with the EGR blocked, the calculated mass is higher than the real one. High differential pressure for the flow: clogged DPF."
   ]
  ]
 }
