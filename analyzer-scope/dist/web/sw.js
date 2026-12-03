@@ -7,7 +7,9 @@ self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Pro
 self.addEventListener('fetch', e => {
   const r = e.request; if (r.method !== 'GET' || new URL(r.url).origin !== location.origin) return;
   if (r.mode === 'navigate') {
-    e.respondWith(fetch(r).then(res => { if (res.ok) { const c = res.clone(); caches.open(V).then(x => x.put('./', c)); } return res; }).catch(() => caches.match('./')));
+    // con mala cobertura: si en 4 s no llega y hay copia guardada, se abre la copia (la red sigue y la guarda para la próxima)
+    const red = fetch(r).then(res => { if (res.ok) { const c = res.clone(); caches.open(V).then(x => x.put('./', c)); } return res; });
+    e.respondWith(caches.match('./').then(m => !m ? red : Promise.race([red.catch(() => m), new Promise(ok => setTimeout(() => ok(m), 4000))])));
     return;
   }
   e.respondWith(caches.match(r).then(m => m || fetch(r)));

@@ -1,4 +1,4 @@
 <script>/* versión web instalable (PWA, docs/PWA.md): service worker y abrir CSV con la app instalada */
 if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
-if('launchQueue' in window)launchQueue.setConsumer(async p=>{if(!p.files||!p.files.length)return;const fs=await Promise.all(p.files.map(h=>h.getFile()));if(typeof landShow==='function')landShow(false);loadFiles(fs)});
+if('launchQueue' in window)launchQueue.setConsumer(async p=>{if(!p.files||!p.files.length)return;const fs=await Promise.all(p.files.map(h=>h.getFile()));if(typeof landShow==='function')landShow(false);try{await loadFiles(fs)}catch(e){st('No se pudo abrir: '+e.message);$('st').classList.add('err')}});
 </script>
