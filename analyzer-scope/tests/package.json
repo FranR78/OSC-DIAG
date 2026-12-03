@@ -2,7 +2,7 @@
   "name": "analyzer-scope-tests",
   "private": true,
   "scripts": {
-    "test": "node ../build.js && node smoke.js && node presupuesto.js"
+    "test": "node ../build.js && node smoke.js && node presupuesto.js && node pwa.js"
   },
   "devDependencies": {
     "axe-core": "^4.14.1",

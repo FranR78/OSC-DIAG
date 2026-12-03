@@ -6,6 +6,7 @@ Idioma de trabajo con el usuario: **español**. La interfaz es bilingüe (españ
 
 Dos versiones del mismo código: **libre** `dist/analyzer-scope.html` (fuera del portal) y **portal** `dist/analyzer-scope-portal.html` (servida por la web app; pestaña «Diagnóstico» conectada a las NT, ver `docs/API_DIAGNOSTICO.md`). Cada una es **un único archivo HTML autocontenido** (`dist/analyzer-scope.html`, ~520 KB con jsPDF incrustado). Funciona **sin internet**.
 Se **edita** en módulos (`src/`) y se **construye** con `node build.js` (sin dependencias). `dist/` se sube a git: es lo que se entrega.
+**Versión web instalable (PWA):** `dist/web/`, para Cloudflare Pages — `docs/PWA.md`.
 Era un artefacto publicado de claude.ai (`https://claude.ai/artifact/Mo32r74KB8kD9ih1SZevHw`); en otro proyecto hay que **publicarlo de nuevo** (será otra URL).
 
 ```

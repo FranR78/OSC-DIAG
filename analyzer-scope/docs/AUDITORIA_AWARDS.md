@@ -33,7 +33,7 @@ Objetivo: **≥ 8/10** y que el crecimiento no lo tire abajo. Rúbrica de 10 cri
 | Sin icono de pestaña | 404 en consola (buenas prácticas) | SVG en `data:` |
 
 ## Lo que queda (no bloquea el 8)
-- **PWA instalable** (manifest + service worker): un único HTML no puede registrar un service worker; haría falta servirlo desde un sitio propio.
+- ~~PWA instalable~~: hecho en 2026.12.15 (`dist/web/`, `docs/PWA.md`); falta darla de alta en Cloudflare Pages.
 - **Rendimiento móvil por encima de 90**: el límite ya es el tamaño (493 KB con gzip, sobre todo jsPDF y ejemplos comprimidos). Siguiente paso posible: minificar `src/js` al construir.
 - ~~Botón «Abrir archivos…» recortado en móvil~~: hecho (en ≤ 420 px queda solo el icono, con su nombre accesible).
 

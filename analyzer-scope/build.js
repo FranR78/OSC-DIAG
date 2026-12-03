@@ -114,4 +114,20 @@ for (const [modo, f] of Object.entries(OUTS)) {
     console.log('dist/' + f, (html.length / 1024).toFixed(0) + ' KB');
   }
 }
+/* versión web instalable (PWA) para Cloudflare Pages: dist/web/ = versión libre + manifiesto + service worker (docs/PWA.md) */
+{
+  const W = path.join(DIST, 'web'), ver = rd('version.txt').toString('utf8').trim(), pwa = f => rd('pwa/' + f);
+  let html = build('libre');
+  html = html.replace('<meta name="theme-color" content="#0a1a35">', '<meta name="theme-color" content="#0a1a35">\n<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Analyzer Scope">');
+  if (!html.includes('rel="manifest"')) throw new Error('web: no encuentro <meta name="theme-color"> para colgar el manifiesto');
+  html = html.replace(/<\/body><\/html>\s*$/, pwa('registro.html').toString('utf8') + '</body></html>\n');
+  const files = { 'index.html': html, 'sw.js': pwa('sw.js').toString('utf8').replace('{{ver}}', ver), 'manifest.webmanifest': pwa('manifest.webmanifest'), '_headers': pwa('_headers') };
+  for (const f of ['icon-192.png', 'icon-512.png', 'maskable-512.png', 'apple-touch-icon.png']) files[f] = pwa(f);
+  for (const [f, c] of Object.entries(files)) {
+    const out = path.join(W, f), buf = Buffer.isBuffer(c) ? c : Buffer.from(c, 'utf8');
+    if (check) { if (!fs.existsSync(out) || !fs.readFileSync(out).equals(buf)) { console.error('dist/web/' + f + ' no está al día: ejecuta  node build.js'); bad = true; } }
+    else { fs.mkdirSync(W, { recursive: true }); fs.writeFileSync(out, buf); }
+  }
+  if (!check) console.log('dist/web/ (PWA)', Object.keys(files).length, 'archivos');
+}
 if (check) { if (bad) process.exit(1); console.log('dist/ al día'); }

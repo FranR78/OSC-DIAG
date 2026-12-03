@@ -3,6 +3,9 @@
 Una entrada por entrega. La versión sale de `src/version.txt` y se ve en el menú ☰, en la pestaña «Objetivo» y en el pie del PDF.
 Política: subir `version.txt` en cada entrega y poner la etiqueta git `scope-<versión>` en el commit entregado.
 
+## 2026.12.15
+- **Versión web instalable (PWA)** en `dist/web/` para Cloudflare Pages (`docs/PWA.md`): se instala en PC, Android e iPhone, funciona sin conexión y en PC abre los CSV con «Abrir con». Prueba `tests/pwa.js` (instalable según Chrome, sin conexión, PDF).
+
 ## 2026.12.14
 - **Auditoría (docs/AUDITORIA_AWARDS.md)**: de 7,4 a 8,8 sobre 10 en la rúbrica de concurso de apps.
 - **Más ligera y rápida:** jsPDF, GifTool, ejemplos y catálogo comprimidos dentro del HTML y descomprimidos al usarlos; logo a su tamaño. 1,9 MB → 1,0 MB; arranque 260 → 50 ms. Lighthouse móvil (con gzip) 63 → 84, escritorio 100.
