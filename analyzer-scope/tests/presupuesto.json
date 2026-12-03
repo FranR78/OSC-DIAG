@@ -1,0 +1,8 @@
+{
+  "html_kb": 1300,
+  "html_gzip_kb": 600,
+  "js_inicio_kb": 850,
+  "arranque_ms": 150,
+  "arranque_movil_ms": 450,
+  "axe_graves": 0
+}

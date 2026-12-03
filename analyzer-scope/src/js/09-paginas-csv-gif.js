@@ -1,6 +1,13 @@
 /* ---------- Páginas, unión de CSV y GIF ---------- */
 let PG=[],pgI=0,viewSet=false,curTab='S',QF=[],lastGif=null,gTouched=false;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* Seguridad: el texto que viene de un archivo (nombres, unidades, metadatos, ajustes) no puede llevar HTML.
+ * Se cambian < > " ' ` por signos parecidos al cargar, así ningún innerHTML posterior lo interpreta. txtSeguro(o, saltar) es profundo. */
+const TXT_SEG={'<':'‹','>':'›','"':'”',"'":'’','`':'‘'};
+function txtSeguro(o,saltar){if(typeof o==='string')return o.replace(/[<>"'`]/g,c=>TXT_SEG[c]);
+  if(Array.isArray(o))return o.map(v=>txtSeguro(v,saltar));
+  if(o&&typeof o==='object'&&Object.getPrototypeOf(o)===Object.prototype){for(const k in o)if(!(saltar&&saltar.includes(k)))o[k]=txtSeguro(o[k],saltar);return o}
+  return o}
 const tick=()=>new Promise(r=>setTimeout(r,20));
 /* barra de progreso de lectura: u = 0…1, null = terminado */
 function busy(u){const b=$('load');b.hidden=u==null;if(u!=null){b.classList.toggle('ind',!u);b.firstChild.style.width=(u?Math.round(u*100):35)+'%'}}
@@ -27,7 +34,7 @@ const bufOf=name=>{const m=/^(.*?)[ _-](\d{1,4})\.[^.]+$/.exec(name||'');return 
 function sortBuf(files){const g=new Map();files.forEach((f,i)=>{const q=bufOf(f.name);if(q){if(!g.has(q.b))g.set(q.b,[]);g.get(q.b).push({i,n:q.n,f})}});
   const out=files.slice();g.forEach(a=>{if(a.length<2)return;const pos=a.map(q=>q.i);a.slice().sort((p,q)=>p.n-q.n).forEach((q,k)=>{out[pos[k]]=q.f})});return out}
 const flOn=()=>CH.filter(c=>c.x&&!c.m&&c.fl!=='off').map(c=>c.n);
-function addPages(list){const first=PG.length;list.forEach(d=>PG.push(d));CH.forEach(c=>{c._set=false;if(!c.m){c.fl='off';c.inv=false;c.sen=null;c._su=false}});viewSet=false;showPage(first)}
+function addPages(list){const first=PG.length;list.forEach(d=>{d.name=txtSeguro(d.name);(d.chs||[]).forEach(c=>{c.n=txtSeguro(c.n);c.u=txtSeguro(c.u)});if(d.meta)txtSeguro(d.meta);if(d.cfg)txtSeguro(d.cfg,['m']);if(d.fic)txtSeguro(d.fic);PG.push(d)});CH.forEach(c=>{c._set=false;if(!c.m){c.fl='off';c.inv=false;c.sen=null;c._su=false}});viewSet=false;showPage(first)}
 function showPage(i){
   if(!PG.length)return;i=Math.max(0,Math.min(PG.length-1,i));pgI=i;const p=PG[i];
   CH.forEach((c,k)=>{const d=p.chs[k];

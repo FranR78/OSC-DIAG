@@ -464,7 +464,9 @@ const spanish = t => [...new Set((t.replace(/Ortu (&amp; |& )?(Rosales )?Automoc
     const q = await c4.newPage(); const qe = []; q.on('pageerror', e => qe.push(String(e))); await serve(c4); await q.goto(APP_H); await q.waitForTimeout(400);
     const vis = s => q.evaluate(s => { const e = document.querySelector(s); if (!e) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; }, s);
     check('primera visita: guía en el paso 1 señalando «Abrir archivos…»', await vis('#gd') && await q.evaluate(() => $('gdN').textContent === '1 / 3' && $('bOpen').classList.contains('gdT')));
-    await q.click('#gdG'); await q.click('#gdG');
+    await q.evaluate(() => { const d = parseText('t,A\n0,0\n1,1\n2,0\n3,1'); addPages([{ name: 'g', chs: d.chs, n: d.n, meta: {} }]); });
+    check('guía: al cargar una captura en el paso 1 pasa sola al 2', await q.evaluate(() => $('gdN').textContent === '2 / 3'));
+    await q.click('#gdG');
     check('paso 3 y botón «Entendido»', await q.evaluate(() => $('gdN').textContent === '3 / 3' && $('gdG').textContent === 'Entendido'));
     await q.click('#gdG'); await q.waitForTimeout(500); await q.reload(); await q.waitForTimeout(300);
     check('terminada, no vuelve a salir', !(await vis('#gd')) && await q.evaluate(() => !document.querySelector('.gdT')));
@@ -702,6 +704,21 @@ const spanish = t => [...new Set((t.replace(/Ortu (&amp; |& )?(Rosales )?Automoc
     check('inyectores en la app: Alfa 166 2.4 JTD (un archivo por cilindro, Ortu) → 5 cilindros, señala el 5 (largo) y el 4 (corto)', await KE(() => { const t = $('kPaso').textContent; return /5 \/ 5/.test(t) && /Cilindro 5: Ti main un 1[5-7],\d+ % más largo/.test(t) && /Cilindro 4: Ti main más corto/.test(t) && [...document.querySelectorAll('#kPaso .skTb')].filter(t => /Main frente a la media/.test(t.textContent)).map(t => t.tBodies[0].rows.length)[0] === 5; }), JSON.stringify(await KE(() => { const t = $('kPaso').textContent; return [/5 \/ 5/.test(t), (t.match(/Cilindro 5: Ti main[^%]*%[^)]{0,20}/) || [''])[0], /Cilindro 4: Ti main más corto/.test(t), 0]; })));
     check('procedimientos: sin errores JS', ke.length === 0, ke.join(' | '));
     await k.close();
+  }
+
+  console.log('\nSeguridad: un archivo con HTML en nombres, unidades y nombre de archivo no ejecuta nada');
+  {
+    const c5 = await b.newContext({ viewport: { width: 1366, height: 800 } }); await c5.route(/^https?:/, r => r.abort());
+    await c5.addInitScript(() => { try { localStorage.setItem('as_ficha', 'off'); localStorage.setItem('as_guia', '1'); localStorage.setItem('as_portada', '1'); } catch (e) { } });
+    const x = await c5.newPage(); await x.goto(APP); await x.waitForTimeout(300);
+    await x.evaluate(async () => { const X = '<img src=x onerror="window.__x=(window.__x||0)+1">'; let s = 'Tiempo,' + X + ',B' + X + '\n(ms),(V)' + X + ',(V)\n';
+      for (let i = 0; i < 2000; i++) s += i * 0.01 + ',' + Math.sin(i / 30) + ',' + (i % 100 < 10 ? 5 : 0) + '\n'; await loadFiles([new File([s], X + '.csv', { type: 'text/csv' })]); });
+    await x.waitForTimeout(500);
+    for (const t of ['S', 'D', 'C', 'M', 'K', 'X', 'F', 'G', 'I', 'O', 'S']) { await x.evaluate(t => showTab(t), t); await x.waitForTimeout(120); }
+    for (const g of ['#gRu', '#gMo', '#gEx', '#gAj']) { await x.click(g + ' .gb').catch(() => { }); await x.waitForTimeout(100); await x.keyboard.press('Escape'); }
+    check('XSS: nada ejecutado ni insertado', await x.evaluate(() => !window.__x && !document.querySelector('img[src="x"]')));
+    check('XSS: el nombre se sigue leyendo (con signos parecidos)', await x.evaluate(() => /‹img src=x/.test(PG[PG.length - 1].chs[0].n)));
+    await c5.close();
   }
 
   console.log(`\nRESULTADO: ${ok} correctas, ${bad} fallidas`);

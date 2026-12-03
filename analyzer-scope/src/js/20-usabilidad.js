@@ -40,5 +40,7 @@ function gdShow(i){document.querySelectorAll('.gdT').forEach(e=>e.classList.remo
     if(typeof CASE!=='undefined'&&GDL===CASE&&(tr.on||tr2.on)){tr.on=false;tr2.on=false;sync();draw()}return}
   const[s,t,p,run]=GDL[i];if(run)run();document.querySelector(s).classList.add('gdT');$('gdT').textContent=t;$('gdP').textContent=p;$('gdN').textContent=(i+1)+' / '+GDL.length;
   $('gdG').textContent=i===GDL.length-1?'Entendido':'Siguiente';$('gd').hidden=false}
+/* guía de primer uso: si en el paso 1 («Abre tu captura») se carga una, pasa sola al 2 */
+{const g=addPages;addPages=function(...a){const r=g.apply(this,a);if(GDL===GD&&gdI===0)gdShow(1);return r}}
 $('gdG').onclick=()=>gdShow(gdI+1);$('gdS').onclick=()=>gdShow(-1);$('bGd').onclick=()=>{closePops();GDL=GD;gdShow(0)};
 {const g=setLang;setLang=function(l){g(l);if(gdI>=0)gdShow(gdI)}}

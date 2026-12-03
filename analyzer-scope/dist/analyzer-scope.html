@@ -562,7 +562,7 @@ body.light .skTI{color:#8f5500;border-color:#8f5500}
 /* ---------- Recursos comprimidos dentro del HTML (gzip + base64, build.js {{gz:…}}) ----------
  * jsPDF, GifTool y los ejemplos (salvo el 1.º) no se analizan al abrir: se descomprimen la primera vez que hacen falta.
  * vendor('jspdf'|'giftool') → Promise; ejListos() → Promise (rellena EJEMPLOS[i].txt). */
-const Z_HECHO={};
+const T_ARR0=performance.now(),Z_HECHO={};
 async function unz(b64){const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
   return await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text()}
 function vendor(id){return Z_HECHO[id]||(Z_HECHO[id]=(async()=>{const el=document.getElementById('z-'+id);if(!el||typeof DecompressionStream!=='function')return;
@@ -1136,6 +1136,13 @@ function syncCyl(){
 /* ---------- Páginas, unión de CSV y GIF ---------- */
 let PG=[],pgI=0,viewSet=false,curTab='S',QF=[],lastGif=null,gTouched=false;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* Seguridad: el texto que viene de un archivo (nombres, unidades, metadatos, ajustes) no puede llevar HTML.
+ * Se cambian < > " ' ` por signos parecidos al cargar, así ningún innerHTML posterior lo interpreta. txtSeguro(o, saltar) es profundo. */
+const TXT_SEG={'<':'‹','>':'›','"':'”',"'":'’','`':'‘'};
+function txtSeguro(o,saltar){if(typeof o==='string')return o.replace(/[<>"'`]/g,c=>TXT_SEG[c]);
+  if(Array.isArray(o))return o.map(v=>txtSeguro(v,saltar));
+  if(o&&typeof o==='object'&&Object.getPrototypeOf(o)===Object.prototype){for(const k in o)if(!(saltar&&saltar.includes(k)))o[k]=txtSeguro(o[k],saltar);return o}
+  return o}
 const tick=()=>new Promise(r=>setTimeout(r,20));
 /* barra de progreso de lectura: u = 0…1, null = terminado */
 function busy(u){const b=$('load');b.hidden=u==null;if(u!=null){b.classList.toggle('ind',!u);b.firstChild.style.width=(u?Math.round(u*100):35)+'%'}}
@@ -1162,7 +1169,7 @@ const bufOf=name=>{const m=/^(.*?)[ _-](\d{1,4})\.[^.]+$/.exec(name||'');return 
 function sortBuf(files){const g=new Map();files.forEach((f,i)=>{const q=bufOf(f.name);if(q){if(!g.has(q.b))g.set(q.b,[]);g.get(q.b).push({i,n:q.n,f})}});
   const out=files.slice();g.forEach(a=>{if(a.length<2)return;const pos=a.map(q=>q.i);a.slice().sort((p,q)=>p.n-q.n).forEach((q,k)=>{out[pos[k]]=q.f})});return out}
 const flOn=()=>CH.filter(c=>c.x&&!c.m&&c.fl!=='off').map(c=>c.n);
-function addPages(list){const first=PG.length;list.forEach(d=>PG.push(d));CH.forEach(c=>{c._set=false;if(!c.m){c.fl='off';c.inv=false;c.sen=null;c._su=false}});viewSet=false;showPage(first)}
+function addPages(list){const first=PG.length;list.forEach(d=>{d.name=txtSeguro(d.name);(d.chs||[]).forEach(c=>{c.n=txtSeguro(c.n);c.u=txtSeguro(c.u)});if(d.meta)txtSeguro(d.meta);if(d.cfg)txtSeguro(d.cfg,['m']);if(d.fic)txtSeguro(d.fic);PG.push(d)});CH.forEach(c=>{c._set=false;if(!c.m){c.fl='off';c.inv=false;c.sen=null;c._su=false}});viewSet=false;showPage(first)}
 function showPage(i){
   if(!PG.length)return;i=Math.max(0,Math.min(PG.length-1,i));pgI=i;const p=PG[i];
   CH.forEach((c,k)=>{const d=p.chs[k];
@@ -2266,6 +2273,8 @@ function gdShow(i){document.querySelectorAll('.gdT').forEach(e=>e.classList.remo
     if(typeof CASE!=='undefined'&&GDL===CASE&&(tr.on||tr2.on)){tr.on=false;tr2.on=false;sync();draw()}return}
   const[s,t,p,run]=GDL[i];if(run)run();document.querySelector(s).classList.add('gdT');$('gdT').textContent=t;$('gdP').textContent=p;$('gdN').textContent=(i+1)+' / '+GDL.length;
   $('gdG').textContent=i===GDL.length-1?'Entendido':'Siguiente';$('gd').hidden=false}
+/* guía de primer uso: si en el paso 1 («Abre tu captura») se carga una, pasa sola al 2 */
+{const g=addPages;addPages=function(...a){const r=g.apply(this,a);if(GDL===GD&&gdI===0)gdShow(1);return r}}
 $('gdG').onclick=()=>gdShow(gdI+1);$('gdS').onclick=()=>gdShow(-1);$('bGd').onclick=()=>{closePops();GDL=GD;gdShow(0)};
 {const g=setLang;setLang=function(l){g(l);if(gdI>=0)gdShow(gdI)}}
 /* ---------- Portada (primera visita) con demo en vivo y caso real paso a paso ---------- */
@@ -3738,4 +3747,6 @@ function a11yNombres(){document.querySelectorAll('input[title],select[title],tex
   const t=e.getAttribute('title');if(t&&e.getAttribute('aria-label')!==t){e.dataset.a11yt='1';e.setAttribute('aria-label',t)}})}
 a11yNombres();
 new MutationObserver(()=>{if(!A11Y_Q)A11Y_Q=requestAnimationFrame(()=>{A11Y_Q=0;a11yNombres()})}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['title']});
+/* ---------- Fin del arranque: lo mide tests/presupuesto.js (docs/PRESUPUESTO.md). Debe ser el último archivo. ---------- */
+window.T_ARRANQUE=Math.round(performance.now()-T_ARR0);
 </script></body></html>
