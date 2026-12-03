@@ -16,6 +16,7 @@ function pdfDatos(){const an={can:null,ckp:null},act=PG[pgI];
     return{H:sk.H,perfil:sk.usadas,aviso:'Posibles causas: confírmalas con las comprobaciones antes de sustituir piezas.',an,dx:true}}
   return{H:[],perfil:null,aviso:'',an,dx:false}}
 async function report(){
+  await vendor('jspdf');
   if(!window.jspdf)return st('No se pudo cargar el generador de PDF.');
   if(!CH.some(c=>c.x))return st('No hay señales cargadas.');
   const K=$('pdfBg').value==='k',{jsPDF}=window.jspdf,doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4',compress:true}),lg=$('logo').src,

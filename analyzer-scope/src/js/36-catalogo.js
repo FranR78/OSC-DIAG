@@ -14,8 +14,10 @@ function catGuarda(it,o){
   if(typeof rgPanel==='function')rgPanel()}
 function catQuita(it){if(it.tipo==='skill')LS.set('as_subs',JSON.stringify(rgSubs().filter(p=>p.paquete!==it.id)));else LS.set('as_procs',JSON.stringify(catProcs().filter(s=>s.id!==it.id)));if(typeof rgPanel==='function')rgPanel()}
 /* instala (o actualiza): de la copia interna si es libre y no hay servidor; si no, del servidor */
-function catInstala(it){
-  const loc=typeof CATALOGO==='object'&&CATALOGO.items&&CATALOGO.items[it.tipo+':'+it.id];
+/* contenido de lo «libre» (comprimido en el HTML): se descomprime la primera vez */
+async function catItems(){if(typeof CATALOGO!=='object')return{};if(CATALOGO.z){CATALOGO.items=JSON.parse(await unz(CATALOGO.z));delete CATALOGO.z}return CATALOGO.items||{}}
+async function catInstala(it){
+  const loc=(await catItems())[it.tipo+':'+it.id];
   const fin=o=>{try{catGuarda(it,JSON.parse(JSON.stringify(o)));st(i18('Instalado')+': '+it.nombre)}catch(e){st(i18('No se pudo instalar')+': '+e.message);$('st').classList.add('err')}if(curTab==='K')skTab()};
   if(!CAT_SRV&&loc)return Promise.resolve(fin(loc));
   if(!CAT_SRV)return Promise.resolve(st(i18('Este elemento solo se sirve desde el servidor (acceso VIP).')));

@@ -21,7 +21,7 @@
  *   {{appcfg}}        APP_CFG = {modo, ver, portalUrl, apiUrl}
  *   {{js/*.js}}       todos los .js de src/js en orden alfabético (un solo <script>, ámbito global compartido)
  * Sin dependencias. */
-const fs = require('fs'), path = require('path');
+const fs = require('fs'), zlib = require('zlib'), path = require('path');
 const SRC = path.join(__dirname, 'src'), DIST = path.join(__dirname, 'dist');
 const OUTS = { libre: 'analyzer-scope.html', portal: 'analyzer-scope-portal.html' };
 const rd = p => fs.readFileSync(path.join(SRC, p));
@@ -58,10 +58,12 @@ function build(modo) {
   const tpl = rd('index.html').toString('utf8');
   const html = tpl.replace(/\{\{([^{}]+)\}\}/g, (_, k) => {
     if (k.startsWith('base64:')) return rd(k.slice(7)).toString('base64');
+    if (k.startsWith('gz:')) return zlib.gzipSync(rd(k.slice(3)), { level: 9 }).toString('base64');  // se descomprime al usarlo (vendor() en 00-empaquetado.js)
     if (k.startsWith('ejemplos:')) {  // CSV de ejemplo → [{name, txt}] (nombre = archivo sin extensión ni número inicial)
       const d = k.slice(9), dir = path.join(SRC, d);
       const list = fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => /\.csv$/i.test(f)).sort((a, b) => a.localeCompare(b, 'es', { numeric: true }))
-        .map(f => ({ name: f.replace(/\.csv$/i, '').replace(/^\d+[\s._-]+/, ''), txt: rd(d + '/' + f).toString('utf8').replace(/^\uFEFF/, '') })) : [];
+        .map((f, i) => { const name = f.replace(/\.csv$/i, '').replace(/^\d+[\s._-]+/, ''), txt = rd(d + '/' + f).toString('utf8').replace(/^\uFEFF/, '');
+          return i ? { name, z: zlib.gzipSync(Buffer.from(txt, 'utf8'), { level: 9 }).toString('base64') } : { name, txt }; }) : [];  // el 1.º en claro (portada); el resto gzip+base64 (ejListos())
       return JSON.stringify(list).replace(/<\//g, '<\\/').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
     }
     if (k.startsWith('reglas:')) {  // paquetes de reglas base (src/reglas/*.json) → [paquete, …]; las reglas propias del usuario van en su navegador
@@ -76,7 +78,7 @@ function build(modo) {
       list.forEach(s => { if (s.formato !== 'analyzer-scope-script/1' || !s.id || !Array.isArray(s.pasos) || !s.pasos.length) throw new Error('script mal escrito: ' + d + ' ' + (s.id || '')); });
       return JSON.stringify(list).replace(/<\//g, '<\\/').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
     }
-    if (k === 'catalogo') return JSON.stringify(catalogo()).replace(/<\//g, '<\\/').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+    if (k === 'catalogo') return JSON.stringify((c => ({ indice: c.indice, z: zlib.gzipSync(Buffer.from(JSON.stringify(c.items || {}), 'utf8'), { level: 9 }).toString('base64') }))(catalogo())).replace(/<\//g, '<\\/').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
     if (k === 'appcfg') {
       const cfg = fs.existsSync(path.join(SRC, 'config.json')) ? JSON.parse(rd('config.json')) : {};
       return JSON.stringify({ modo, ver: rd('version.txt').toString('utf8').trim(), portalUrl: modo === 'libre' ? cfg.portalUrl || '' : '', apiUrl: modo === 'libre' ? cfg.apiUrl || '' : '', bibliotecaUrl: cfg.bibliotecaUrl || '' });
@@ -86,7 +88,7 @@ function build(modo) {
   });
   // Comprobación del ensamblado: estructura única
   const n = t => html.split(t).length - 1;
-  if (n('<header>') !== 1 || n('<main>') !== 1 || !html.trimEnd().endsWith('</body></html>')) throw new Error('estructura HTML inesperada');
+  if (n('<header>') !== 1 || n('<main') !== 1 || !html.trimEnd().endsWith('</body></html>')) throw new Error('estructura HTML inesperada');
   return html;
 }
 

@@ -16,6 +16,7 @@ async function caseStart(){
   GDL=CASE;gdShow(0);
 }
 /* Demo de la portada: la captura de ejemplo se dibuja sola, de izquierda a derecha */
+$('ldLogo').src=$('logo').src;
 let ldRaf=0;
 function ldDemo(){
   const c=$('ldCv'),e=EJEMPLOS[0];if(!e)return;let d;try{d=parseText(e.txt)}catch(x){return}

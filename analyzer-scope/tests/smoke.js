@@ -150,7 +150,7 @@ const spanish = t => [...new Set((t.replace(/Ortu (&amp; |& )?(Rosales )?Automoc
   check('.psdata nativo: aviso en lugar de error', /no se puede leer/.test(await p.textContent('#st')));
 
   console.log('\n11 · PDF sin internet y sin restos de Hantek');
-  check('jsPDF incrustado (sin red)', await E(() => !!(window.jspdf && window.jspdf.jsPDF)));
+  check('jsPDF incrustado (sin red, comprimido y cargado al pedir el PDF)', await E(async () => !window.jspdf && (await vendor('jspdf'), !!(window.jspdf && window.jspdf.jsPDF))));
   check('sin opción de equipo USB en «Fuente»', await E(() => ![...document.querySelectorAll('#src option')].some(o => o.value === 'hantek')));
   await p.setInputFiles('#fi', [CAPS[0]]); await p.waitForTimeout(600); await click('#tabS');
   await click('#bPdf'); await p.waitForTimeout(200);
@@ -645,6 +645,7 @@ const spanish = t => [...new Set((t.replace(/Ortu (&amp; |& )?(Rosales )?Automoc
     check('procedimiento con skills que faltan: lo avisa (arranque-carga) sin bloquear', /necesita skills que no tienes activas: arranque-carga/.test(await k.textContent('#kCab')));
     await k.evaluate(() => rgSetActivo('fran-can', false)); await k.click('#kL .skI[data-k="FR-CAN-01"]'); await k.waitForTimeout(100);
     check('skill desactivada: ofrece activarla y al pulsar queda activa', /Activar «Fran · Red CAN/.test(await k.textContent('#kCab')) && await (async () => { await k.click('#kCab .skAct'); await k.waitForTimeout(100); return await KE(() => rgActivo({ paquete: 'fran-can' }) && !/necesita skills/.test($('kCab').textContent)); })());
+    await KE(() => catItems());
     check('catálogo de medidas: cada medida que usan las skills existe en el motor', await KE(() => { const ids = new Set(MEDIDAS.map(m => m.id).concat(Object.keys(MLB))); return Object.values(CATALOGO.items).filter(P => P.reglas).every(P => P.reglas.every(r => r.si.every(c => ids.has(c.medida)))); }));
     const todas = await KE(() => CAT_IDX.filter(i => i.tipo === 'skill').map(i => { const P = CATALOGO.items['skill:' + i.id]; return P ? [i.id, rgValida(P).concat((P.notas || []).filter(n => !n.texto).map(n => n.id + ' sin texto'), P.reglas.filter(r => r.estado !== 'borrador' && !/^fran-(can|ckp)$/.test(i.id)).map(r => r.id + ' no está en borrador'))] : [i.id, ['no está en el catálogo libre']]; }).filter(x => x[1].length));
     check('catálogo: todas las skills son válidas, con notas con texto y reglas nuevas en borrador', !todas.length, JSON.stringify(todas));
