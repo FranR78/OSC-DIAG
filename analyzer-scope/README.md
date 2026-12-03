@@ -23,7 +23,7 @@ analyzer-scope/
 │  └─ vendor/jspdf.umd.min.js ← jsPDF 2.5.1 (MIT), sin tocar
 ├─ assets/logo_ortu_automocion.jpg
 ├─ tests/                    ← pruebas de regresión en navegador real (Playwright) + datos de ejemplo
-│  ├─ smoke.js, package.json
+│  ├─ smoke.js, presupuesto.js (+ presupuesto.json: límites de tamaño, arranque y accesibilidad, docs/PRESUPUESTO.md), package.json
 │  └─ data/ (7 CSV de varios osciloscopios, 1 .psdata nativo)
 └─ docs/i18n-dictionary.json ← diccionario español→inglés (502 pares) en formato legible
 ```
@@ -73,6 +73,7 @@ Un archivo por sección, en este orden (cada uno empieza con `/* ---------- … 
 * `05-distribucion.js` – `distCalc()`, `distRows()`, `drawDist()` (diagrama circular).
 * `06-mediciones.js` – `measure()`.
 * `07-filtros-canales.js` – `filt2` (biquad Butterworth RBJ adelante+atrás), `proc(c)`, `ui()`.
+* `00-empaquetado.js` – `vendor(id)`, `ejListos()`, `unz()`: lo comprimido en el HTML (`{{gz:…}}`) se descomprime al usarlo. `45-accesibilidad.js` – nombre accesible desde `title`. `99-fin.js` – mide el arranque (debe ser el último).
 * `08-cilindros.js` – `engA`, `engEvents`, `cylData`, `cylList`, `fillSC`, **`groupIv`/`trigEvents`/`syncCyl`** (disparos y sincronización).
 * `39-conversor-gif.js` – monta el plugin GifTool (`src/vendor/gif-tool-plugin.js`: imágenes/CSV → GIF y MP4) en la pestaña GIF; sigue `setLang`. Para actualizarlo, sustituir el archivo del vendor y `node build.js`.
 * `09-paginas-csv-gif.js` – `splitBlocks`, `parseAny`, `addPages/showPage/updPager`, `loadFiles`, `fAddFiles/fMerge/fConv`, `lzw/quant/gifEncode/makeGif`, `showTab`.
@@ -159,7 +160,7 @@ ancla por defecto `ph.t0 + T/2` (el cilindro 1 a 360° de INICIO) hasta que se a
 **Editar**: el archivo de `src/` que toque (JS en `src/js/`, estilos en `src/css/`, interfaz en `src/index.html`). Después:
 ```
 node --check src/js/<archivo>.js
-cd tests && npm install && npx playwright install chromium && npm test   # construye las dos versiones y pasa 223 comprobaciones
+cd tests && npm install && npx playwright install chromium && npm test   # construye las dos versiones, pasa 232 comprobaciones y el presupuesto (docs/PRESUPUESTO.md)
 # si Playwright no encuentra su navegador: PW_CHROMIUM=/ruta/a/chromium npm test
 ```
 Antes de subir a git: `node build.js --check` (falla si `dist/` no se reconstruyó).

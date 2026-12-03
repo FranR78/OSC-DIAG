@@ -3,9 +3,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Analyzer Scope: visor y analizador de capturas de osciloscopio de automoción (CSV). Reglas de fase, cilindros, compresión relativa, anotaciones e informe PDF, en el navegador.">
 <meta name="theme-color" content="#0a1a35">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314558f'/%3E%3Cpath d='M4 20h6l3-11 4 16 3-9h8' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
 <title>Analyzer Scope · by J.A.Ortúñez y Fran Rosales</title>
-<script type="text/plain" id="z-jspdf">{{gz:vendor/jspdf.umd.min.js}}</script>
-<script type="text/plain" id="z-giftool">{{gz:vendor/gif-tool-plugin.js}}</script>
 <style>
 {{css/styles.css}}</style></head><body>
 <header>
@@ -303,4 +302,8 @@
 <footer>Ortu &amp; Rosales Automoción</footer>
 <script>const FONT_OS={r:'{{base64:fonts/OS-Regular.ttf}}',b:'{{base64:fonts/OS-Bold.ttf}}'};const EJEMPLOS={{ejemplos:ejemplos}};const REGLAS_BASE={{reglas:reglas}};const SCRIPTS_BASE={{scripts:scripts}};const CATALOGO={{catalogo}};const APP_CFG={{appcfg}};</script>
 <script>
-{{js/*.js}}</script></body></html>
+{{js/*.js}}</script>
+<!-- librerías comprimidas, al final: no retrasan el primer pintado (vendor() en 00-empaquetado.js) -->
+<script type="text/plain" id="z-jspdf">{{gz:vendor/jspdf.umd.min.js}}</script>
+<script type="text/plain" id="z-giftool">{{gz:vendor/gif-tool-plugin.js}}</script>
+</body></html>

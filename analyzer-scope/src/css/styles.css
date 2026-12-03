@@ -254,3 +254,4 @@ body.light .skA.ok{background:#e3f6ea;color:#15803d}body.light .skA.warn{backgro
 .hint.err{color:#d9534f}
 main:focus{outline:none}main:focus-visible{outline:2px solid #1f6fb5;outline-offset:-2px}
 body.light .skTI{color:#8f5500;border-color:#8f5500}
+@media(max-width:420px){body:not(.fix) #bOpen{font-size:0;padding:6px 12px}body:not(.fix) #bOpen .ic{margin:0;width:19px;height:19px}}

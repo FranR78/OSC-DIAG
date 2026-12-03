@@ -83,7 +83,14 @@ function build(modo) {
       const cfg = fs.existsSync(path.join(SRC, 'config.json')) ? JSON.parse(rd('config.json')) : {};
       return JSON.stringify({ modo, ver: rd('version.txt').toString('utf8').trim(), portalUrl: modo === 'libre' ? cfg.portalUrl || '' : '', apiUrl: modo === 'libre' ? cfg.apiUrl || '' : '', bibliotecaUrl: cfg.bibliotecaUrl || '' });
     }
-    if (k === 'js/*.js') return fs.readdirSync(path.join(SRC, 'js')).filter(f => f.endsWith('.js')).sort().map(f => rd('js/' + f).toString('utf8')).join('');
+    if (k === 'js/*.js') {
+      const fs_ = fs.readdirSync(path.join(SRC, 'js')).filter(f => f.endsWith('.js')).sort(), seen = {};
+      // ámbito global compartido: un nombre declarado arriba del todo en dos módulos se pisa sin avisar (function) o rompe la app entera (const/let)
+      for (const f of fs_) for (const m of rd('js/' + f).toString('utf8').matchAll(/^(?:async\s+)?(?:function\s*\*?\s*|(?:const|let|var|class)\s+)([\w$]+)/gm)) (seen[m[1]] = seen[m[1]] || []).push(f);
+      const dup = Object.entries(seen).filter(([, v]) => v.length > 1);
+      if (dup.length) throw new Error('nombres globales repetidos entre módulos de src/js: ' + dup.map(([n, v]) => n + ' (' + v.join(', ') + ')').join('; '));
+      return fs_.map(f => rd('js/' + f).toString('utf8')).join('');
+    }
     return rd(k).toString('utf8');
   });
   // Comprobación del ensamblado: estructura única

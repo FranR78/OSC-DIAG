@@ -3,6 +3,14 @@
 Una entrada por entrega. La versión sale de `src/version.txt` y se ve en el menú ☰, en la pestaña «Objetivo» y en el pie del PDF.
 Política: subir `version.txt` en cada entrega y poner la etiqueta git `scope-<versión>` en el commit entregado.
 
+## 2026.12.14
+- **Auditoría (docs/AUDITORIA_AWARDS.md)**: de 7,4 a 8,8 sobre 10 en la rúbrica de concurso de apps.
+- **Más ligera y rápida:** jsPDF, GifTool, ejemplos y catálogo comprimidos dentro del HTML y descomprimidos al usarlos; logo a su tamaño. 1,9 MB → 1,0 MB; arranque 260 → 50 ms. Lighthouse móvil (con gzip) 63 → 84, escritorio 100.
+- **Seguridad:** un CSV con HTML en nombres o unidades ya no ejecuta código (se sanea al cargar).
+- **Accesibilidad:** contraste, nombres de controles (también en inglés), h1 en móvil, diálogo de la guía con nombre: axe sin fallos en 48 estados; Lighthouse 100.
+- La guía de primer uso pasa sola al paso 2 al cargar una captura. Icono de la pestaña del navegador.
+- **Presupuesto automático** (`tests/presupuesto.js`, `docs/PRESUPUESTO.md`) en `npm test` y CI; `build.js` falla con nombres globales repetidos entre módulos.
+
 ## 2026.12.13
 - **Equilibrio de inyectores diésel** (método y detección de J.A. Ortúñez, Ortu Automoción): prueba nueva en Inyección. Ti de piloto, pre, main y post por cilindro, desviación del main frente a la media, caudal y corrección absoluta opcionales. Un canal por cilindro, todos en un canal o un archivo por cilindro; electromagnéticos, piezo y tipos SLIM. Medidas `iny_*` (`40-inyectores.js`).
 - **Skill Ortu · Equilibrio de inyectores diésel** (borrador): 2 reglas (main > +10 % / < −10 % de la media) con comprobaciones (correcciones UCE, retorno, compresión, bobina, codificación) y 5 notas (método, tramo del Ti por marca, fórmulas, captura, confirmación).
